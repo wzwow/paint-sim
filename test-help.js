@@ -7,7 +7,7 @@ const withQ=(u,q)=>u+(u.includes('?')?'&':'?')+q;
 const VPS=[{name:'desktop',ctx:{viewport:{width:1440,height:900}}},
  {name:'mobile',ctx:{viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true}}];
 // every shortcut row the help lists must be exercised below (keeps the list honest)
-const EXPECT_KEYS=['brush','presets','knife','pencil','undo','redo','export','share','save','open','help','layers','rename','layersel','pan','zoom','zoomkey','fitkey','actual','flip','rotate','keep','pick','clearbrush','trace','traceadj','size','clear','esc','replay'];
+const EXPECT_KEYS=['brush','presets','knife','pencil','undo','redo','export','share','save','open','help','layers','rename','layersel','pan','zoom','zoomkey','fitkey','actual','flip','rotate','keep','pick','clearbrush','trace','traceadj','size','clear','esc','select','selall','deselect','invert','tolayer','delpix','replay'];
 let fails=0,VER='v0.22';const check=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined&&(!c||process.env.V)?' '+JSON.stringify(x):''));if(!c)fails++;};
 const shotName=(k,vp)=>path.join(__dirname,'screenshot-'+VER+'-'+k+'-'+vp+'.png');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -137,6 +137,16 @@ for(const vp of VPS){console.log('== '+vp.name);const mob=vp.name==='mobile';con
    check(o&&c,'Shift+Delete opens the clear-layer confirm, Esc cancels (v0.34)',{o,c});done.add('clear');}
   {await blur();const z0=await p.evaluate(()=>+document.getElementById('size').value);await p.keyboard.press(']');await p.waitForTimeout(80);const z1=await p.evaluate(()=>+document.getElementById('size').value);await p.keyboard.press('[');await p.waitForTimeout(80);const z2=await p.evaluate(()=>+document.getElementById('size').value);
    check(z1>z0&&z2<z1,'] / [ change brush size (v0.34)',{z0,z1,z2});done.add('size');}
+  {await blur();const uStart=(await st()).undo;const T=()=>p.evaluate(()=>paintAPI.editTool());const S=()=>p.evaluate(()=>paintAPI.selStats());
+   await p.keyboard.press('m');const m1=await T();await p.keyboard.press('m');const m2=await T();await p.keyboard.press('m');await p.keyboard.press('m');const m4=await T();
+   check(m1==='rect'&&m2==='ellipse'&&m4==='rect','M starts the selection tool and pressing it again switches shape (v0.53)',{m1,m2,m4});done.add('select');
+   await p.keyboard.press('Control+a');const sa=await S();check(sa&&sa.area>0,'Ctrl+A selects the whole canvas (v0.53)',sa);done.add('selall');
+   await p.keyboard.press('Control+Shift+i');const si=await p.evaluate(()=>paintAPI.selActive());check(!si,'Ctrl+Shift+I inverts the selection (v0.53)',si);done.add('invert');
+   await p.evaluate(()=>{paintAPI.selShape('rect',0,[10,10,90,90]);});const n0=(await p.evaluate(()=>paintAPI.layers().length));await p.keyboard.press('Control+j');await p.waitForTimeout(250);
+   check((await p.evaluate(()=>paintAPI.layers().length))===n0+1,'Ctrl+J copies the selection to a new layer (v0.53)');done.add('tolayer');
+   const u0=(await st()).undo;await p.keyboard.press('Delete');await p.waitForTimeout(250);check((await st()).undo===u0+1,'Delete removes the pixels inside the selection (v0.53)');done.add('delpix');
+   await p.keyboard.press('Control+d');const sd=await p.evaluate(()=>paintAPI.selActive());check(!sd,'Ctrl+D deselects (v0.53)');done.add('deselect');
+   await p.evaluate(()=>paintAPI.setEditTool(null));for(let i=0;i<30&&(await st()).undo>uStart;i++)await p.evaluate(()=>paintAPI.undo());}
   check(EXPECT_KEYS.every(k=>done.has(k)),'every listed shortcut was exercised',[...done]);
   // painting still works after help was used
   await p.keyboard.press('F1');await p.waitForTimeout(200);await p.keyboard.press('Escape');await p.waitForTimeout(200);

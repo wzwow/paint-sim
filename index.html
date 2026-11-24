@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Medium — paint v0.52</title>
+<title>Medium — paint v0.53</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-version" content="medium-v0.52">
+<meta name="app-version" content="medium-v0.53">
 <meta name="theme-color" content="#161618">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -104,6 +104,13 @@ input[type=color]{width:34px;height:26px;border:0;border-radius:8px;background:n
 /* colour picker */
 #cp{width:288px;padding:14px;display:none;top:68px;right:12px}
 #cp.open{display:block}
+/* v0.53 selections: Edit flyout (#ef), Edit bar (#eb) */
+#ef{display:none;padding:6px;gap:4px;flex-direction:column;z-index:30;min-width:170px}#ef.open{display:flex}#ef .ib{justify-content:flex-start;width:100%;min-height:44px;gap:8px}#ef .ib.on{background:var(--acc-bg,rgba(120,150,255,.18))}
+#eb{display:none;left:50%;transform:translateX(-50%);bottom:calc(var(--vbH,40px) + 22px);z-index:9;flex-direction:row;align-items:center;gap:2px;padding:3px}#eb.show{display:flex}
+#eb .ib{width:40px;height:40px;min-width:40px;position:relative}#eb .ib.na{opacity:.4}#eb .ib.chip{font:600 12px/1 system-ui;width:44px}#eb .vsep{width:1px;height:22px;background:var(--line);margin:0 2px}
+#eb [data-tip]:hover::after{top:auto;bottom:calc(100% + 8px)}#dEdit.on{color:var(--acc);background:var(--accS)}
+body.m #eb .ib{width:44px;height:44px;min-width:44px}body.m #eb{bottom:calc(var(--vbH,48px) + 12px + env(safe-area-inset-bottom));gap:0;padding:2px;max-width:calc(100vw - 116px)}body.m #eb .vsep{display:none}
+@media (orientation:landscape) and (max-height:520px){body.m #eb{bottom:calc(var(--vbH,48px) + 8px + env(safe-area-inset-bottom))}}
 #mp{display:none;padding:6px;gap:4px;flex-direction:column;z-index:30;min-width:170px}#mp.open{display:flex}#mp .ib{justify-content:flex-start;width:100%;min-height:44px}#mp .ib.on{background:var(--acc-bg,rgba(120,150,255,.18))}
 body.m #mp{flex-direction:row;flex-wrap:wrap;justify-content:space-between;border-radius:20px}body.m #mp .ib{flex:1 1 30%;width:auto;min-width:64px;justify-content:center}
 #cpHead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -349,6 +356,7 @@ body.m #cp,body.m #panel,body.m #bp,body.m #mp,body.m #lp,body.m.mv #panel,body.
 /* v0.43: short phone screens - rail shrinks to fit above the view bar (railFit) */body.m #rail.fit .vs{height:var(--vsH)!important}body.m #rail.tight{gap:2px;padding-top:4px;padding-bottom:4px}body.m #rail.tight .vl{font-size:0;margin-top:0}body.m #rail.tight .vl b{font-size:11px}body.m #rail.tight .railFold{height:22px;margin-top:0}body.m #rail.tiny .vl{display:none}
 @media (max-width:385px){body.m #barL .ib,body.m #viewc>button{width:40px;min-width:40px;flex-basis:40px}body.m #viewc #zoomv,body.m #viewc #rotv{min-width:38px}}
 body.m #lp{transform:none!important;width:auto!important;max-width:none!important}
+/* v0.53: phone portrait Layers drawer stays below the (taller) tool column */@media (orientation:portrait) and (max-width:420px){body.m #panel:has(#lBody:not([hidden])){max-height:calc(100% - var(--barRB,340px) - var(--vbH,48px) - 16px - env(safe-area-inset-bottom))!important}}
 /* v0.45 view flip (mirror check): only the on-screen canvas layers are mirrored; pointer input is mapped back (devXY/toUV) */
 body.fh #c,body.fh #trace,body.fh #cur{transform:scaleX(-1)}body.fv #c,body.fv #trace,body.fv #cur{transform:scaleY(-1)}body.fh.fv #c,body.fh.fv #trace,body.fh.fv #cur{transform:scale(-1,-1)}
 #vFH.on,#vFV.on{color:var(--acc);background:var(--accS)}
@@ -391,6 +399,7 @@ body.m #barL #tRep{display:none!important}.recDot{position:absolute;top:3px;righ
 /* inside the replay iframe: canvas only */
 body.rp>*:not(#stage){display:none!important}body.rp #trace,body.rp #cur,body.rp #msg{display:none!important}body.rp #c{cursor:default;touch-action:auto}
 body.rp.vexp #c{object-fit:contain}
+@media (orientation:landscape) and (max-height:520px){body.m #barR{display:grid!important;grid-template-columns:repeat(2,44px);gap:0}body.m #barR .sep{display:none}body.m #rail{left:104px!important}}
 </style></head>
 <body>
 <div id="stage"><canvas id="c"></canvas><canvas id="trace" style="position:fixed" aria-hidden="true"></canvas><canvas id="cur" style="position:fixed;pointer-events:none"></canvas><div id="msg"></div></div>
@@ -407,10 +416,10 @@ body.rp.vexp #c{object-fit:contain}
 </div>
 <div id="viewc" role="toolbar" aria-label="Canvas view"><button id="vFit" data-ic="fit" data-tip="Fit to screen (Ctrl+0)" aria-label="Fit to screen"></button><button id="v100" data-tip="Zoom to 100% (Ctrl+1)" aria-label="Zoom to 100%">1:1</button><button id="vOut" data-ic="minus" data-tip="Zoom out (Ctrl+−)" aria-label="Zoom out"></button><button id="zoomv" data-tip="Zoom: click for 100% (Ctrl+1), again to fit (Ctrl+0)" aria-label="Zoom level">100%</button><button id="vIn" data-ic="plus" data-tip="Zoom in (Ctrl++)" aria-label="Zoom in"></button><span class="vsep"></span><button id="vRL" data-ic="rotl" data-tip="Rotate view left 15° (Shift+R)" aria-label="Rotate view left"></button><button id="vRR" data-ic="rotr" data-tip="Rotate view right 15° (R)" aria-label="Rotate view right"></button><button id="rotv" disabled data-tip="Straighten the view (shows current angle)" aria-label="Reset rotation">0°</button><button id="vFH" data-ic="fliph" data-tip="Mirror view left–right (H)" aria-label="Flip view horizontally" aria-pressed="false"></button><button id="vFV" data-ic="flipv" data-tip="Mirror view upside down (Shift+H)" aria-label="Flip view vertically" aria-pressed="false"></button><button id="vSun" data-ic="sun" data-tip="Light &amp; relief (Shift+L)" aria-label="Light and relief" aria-haspopup="dialog" aria-expanded="false" aria-controls="lp"></button><button id="vGrey" data-ic="grey" data-tip="Value check: greyscale view (Shift+V)" aria-label="Greyscale value check" aria-pressed="false"></button><button id="vFlat" data-ic="flat" data-tip="Flat view: hide lighting to judge colour (Shift+F)" aria-label="Flat view" aria-pressed="false"></button><span class="vsep"></span><button id="vClr" data-ic="trash" data-tip="Clear layer… (Shift+Delete)" aria-label="Clear layer" aria-haspopup="dialog"></button></div>
 <!-- top-left: brand + document actions -->
-<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.52</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
+<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.53</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
  <span class="sep dk"></span><button class="ib dk" id="tNew" data-tip="New canvas" aria-label="New canvas" data-ic="file"></button><button class="ib dk" id="tExp" data-tip="Export… (Ctrl+Shift+E)" aria-label="Export image" aria-haspopup="dialog" data-ic="download"></button><button class="ib dk" id="tShare" data-tip="Share… (Ctrl+Shift+S)" aria-label="Share painting" aria-haspopup="dialog" data-ic="share"></button><button class="ib dk" id="tRep" data-tip="Replay &amp; time-lapse video (Y)" aria-label="Replay painting" aria-haspopup="dialog" aria-expanded="false" data-ic="replay"></button><span class="sep dk"></span><button class="ib dk" id="bUndo" data-tip="Undo (Ctrl+Z)" aria-label="Undo" data-ic="undo"></button><button class="ib dk" id="bRedo" data-tip="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-ic="redo"></button><span class="sp dk"></span><span id="docT" class="dk"></span><span class="sp dk"></span><button class="ib dk" id="tRef" data-tip="Reference image" aria-label="Reference image" data-ic="image"></button><button class="ib dk" id="tLay" data-tip="Layers (L)" aria-label="Layers" aria-expanded="false" aria-controls="panel" data-ic="layers"></button><button class="ib dk" id="tHelp" data-tip="Help &amp; shortcuts (?)" aria-label="Help and keyboard shortcuts" aria-haspopup="dialog" data-ic="help"></button><button class="ib dk" id="dSet" data-tip="Settings" aria-label="Settings" data-ic="sliders"></button></div>
 <!-- top-right: tools -->
-<div id="barR" class="fl"><button class="ib" id="dBrush" data-tip="Brush (B)" aria-label="Brush" data-ic="brush"></button><button class="ib" id="dPencil" data-tip="Pencil (G)" aria-label="Pencil" data-ic="pencil"></button><button class="ib" id="dKnife" data-tip="Palette knife (K)" aria-label="Palette knife" data-ic="knife"></button><button class="ib" id="dPick" data-tip="Eyedropper (I or Alt+click)" aria-label="Eyedropper" data-ic="pipette"></button>
+<div id="barR" class="fl"><button class="ib" id="dBrush" data-tip="Brush (B)" aria-label="Brush" data-ic="brush"></button><button class="ib" id="dPencil" data-tip="Pencil (G)" aria-label="Pencil" data-ic="pencil"></button><button class="ib" id="dKnife" data-tip="Palette knife (K)" aria-label="Palette knife" data-ic="knife"></button><button class="ib" id="dPick" data-tip="Eyedropper (I or Alt+click)" aria-label="Eyedropper" data-ic="pipette"></button><button class="ib" id="dEdit" data-tip="Select: rectangle, ellipse, lasso (M)" aria-label="Select tools" aria-haspopup="true" aria-expanded="false" data-ic="selrect"></button>
  <span class="sep"></span><button class="ib" id="dPre" data-tip="Brush presets (P)" aria-label="Brush presets" aria-haspopup="true"><span data-ic="presets"></span><span class="t" id="dPreT">Presets</span></button><button class="ib" id="dMed" data-tip="Choose medium" aria-label="Medium" aria-haspopup="true"><span data-ic="drop"></span><span class="t">Water</span></button></div>
 <div id="colc" class="fl" aria-label="Colour"><button class="ib" id="dCol" data-tip="Colour (I or Alt+click picks from the painting)" aria-label="Colour"><span class="cdot"></span></button><div id="qsw" role="group" aria-label="Quick colours"></div><button id="qClr" data-tip="Clear water / clear medium (W): no pigment. Re-wets, softens and lifts dry watercolour; thins and blends wet oil or acrylic" aria-label="Clear water or clear medium brush (W)" aria-pressed="false"></button></div>
 <!-- left rail -->
@@ -430,6 +439,8 @@ body.rp.vexp #c{object-fit:contain}
  <div class="hs" id="tSize" data-t="size" aria-label="Size"></div><button class="ib" id="tSet" aria-label="Settings" data-ic="sliders"></button></div>
 <!-- v0.31 reference image window -->
 <div id="ref" class="fl" role="dialog" aria-label="Reference image"><div id="refH"><span id="refT">Reference</span><button class="ib" id="refPk" data-ic="pipette" aria-label="Pick a colour from the reference" title="Pick a colour from the reference"></button><button class="ib" id="refTr" data-ic="trace" aria-pressed="false" aria-label="Trace: show the reference over the canvas" title="Trace over the canvas (T)"></button><button class="ib" id="refFit" data-ic="fit" aria-label="Fit reference" title="Fit (double-click)"></button><button class="ib" id="refOpen" data-ic="image" aria-label="Replace reference image" title="Replace image"></button><button class="ib" id="refX" data-ic="x" aria-label="Hide reference" title="Hide (the image is kept)"></button></div><div id="refB"><canvas id="refC" aria-label="Reference image: drag to move, scroll or pinch to zoom"></canvas><div id="refRs" aria-hidden="true"></div></div></div>
+<div id="ef" class="fl" role="menu" aria-label="Selection tools"></div>
+<div id="eb" class="fl" role="toolbar" aria-label="Selection actions"><button class="ib chip" id="ebMode" data-tip="Selection mode: new (Shift adds, Alt subtracts)" aria-label="Selection mode: new">New</button><button class="ib" id="ebInv" data-tip="Invert selection (Ctrl+Shift+I)" aria-label="Invert selection" data-ic="invert"></button><button class="ib" id="ebFill" data-tip="Fill selection with the current colour" aria-label="Fill selection" data-ic="fill"></button><button class="ib" id="ebDel" data-tip="Delete pixels in the selection (Delete)" aria-label="Delete pixels" data-ic="delpx"></button><button class="ib" id="ebLay" data-tip="Copy selection to a new layer (Ctrl+J)" aria-label="Copy selection to a new layer" data-ic="tolayer"></button><button class="ib" id="ebNone" data-tip="Deselect (Ctrl+D)" aria-label="Deselect" data-ic="desel"></button></div>
 <!-- colour picker -->
 <div id="mp" class="fl" role="menu" aria-label="Medium"></div>
 <!-- v0.23 brush presets -->
@@ -668,7 +679,7 @@ else{fail('<b>Sorry, your graphics driver can’t render to floating-point textu
 const VS=`#version 300 es
 in vec2 p;out vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0,1);}`;
 const HEAD=`#version 300 es
-precision highp float;precision highp int;precision highp sampler2D;in vec2 vUv;uniform vec2 tx;uniform vec2 uFO;uniform float uQ,uStep;
+precision highp float;precision highp int;precision highp sampler2D;in vec2 vUv;uniform vec2 tx;uniform vec2 uFO;uniform float uQ,uStep;uniform sampler2D uSel;uniform float uSelOn;float selM(vec2 uv){return uSelOn<.5?1.:texelFetch(uSel,ivec2(floor(uv*vec2(textureSize(uSel,0)))),0).r;}
 // v0.15 texture reads. (1) A read that lands within 1/500 texel of a texel centre (all the neighbour reads of the simulation) is done
 // with an exact texelFetch, so sub-texel coordinate error from the GPU's varying interpolation / filtering precision cannot leak a
 // little of the neighbour into every step (a systematic drift that would differ between the scratch bands of different tile rows).
@@ -1108,7 +1119,18 @@ FS.thumbDown=`uniform sampler2D uC,uA,uP;uniform float uPR,uTN;uniform vec2 uFP;
 void main(){int n=int(uTN+.5);vec4 C=vec4(0),A=vec4(0);float hp=0.;for(int j=0;j<12;j++){if(j>=n)break;for(int i=0;i<12;i++){if(i>=n)break;
  vec2 u=vUv+uFP*((vec2(float(i),float(j))+.5)/float(n)-.5);C+=texture(uC,u);A+=texture(uA,u);hp+=texture(uP,u).r;}}
  float k=float(n*n);o0=C/k;A/=k;o1=vec4(A.x+hp/k*uPR,A.yzw);}`;
-const P={};for(const k in FS)P[k]=prog(FS[k]);
+FS.selComb=`uniform sampler2D uSo,uSn;uniform float uMode,uHas;layout(location=0) out vec4 o0;
+void main(){float a=uHas>.5?texture(uSo,vUv).r:0.;float n=texture(uSn,vUv).a;float r;
+if(uMode<.5)r=n;else if(uMode<1.5)r=a+n-a*n;else if(uMode<2.5)r=a*(1.-n);else if(uMode<3.5)r=1.-a;else r=1.;o0=vec4(r,0,0,1);}`;
+FS.selEdit=`uniform sampler2D uC,uA;uniform float uMode;uniform vec4 uCol;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+void main(){vec4 c=texture(uC,vUv),a=texture(uA,vUv);float s=selM(vUv);
+if(uMode<.5){o0=mix(c,vec4(uCol.rgb,1.),s);o1=mix(a,vec4(0.),s);}else if(uMode<1.5){o0=c*(1.-s);o1=a*(1.-s);}else{o0=c*s;o1=a*s;}}`;
+/* v0.53: programs that change existing paint blend their result with the old pixels by the selection (only when one exists) */
+const CLIP_OL=['canvasB','ploughB','knifeO','knifeLift','pencil'],CLIP_WT=['canvasBW','splatW','knifeW','pencilW'];
+function clipWrap(k,src){const n=CLIP_OL.includes(k)?['uO0','uO1','uO2']:CLIP_WT.includes(k)?['uS','uF','uD']:null;if(!n)return src;
+ if((src.match(/void main\s*\(\s*\)\s*\{/g)||[]).length!==1)throw new Error('clipWrap '+k);
+ return src.replace(/void main\s*\(\s*\)\s*\{/,'void main0(){')+'\nvoid main(){main0();if(uSelOn>.5){float sM=selM(vUv);ivec2 sQ=ivec2(floor(vUv*vec2(textureSize('+n[0]+',0))));vec4 q0=texelFetch('+n[0]+',sQ,0),q1=texelFetch('+n[1]+',sQ,0),q2=texelFetch('+n[2]+',sQ,0);if(sM<=0.){o0=q0;o1=q1;o2=q2;}else if(sM<1.){o0=mix(q0,o0,sM);o1=mix(q1,o1,sM);o2=mix(q2,o2,sM);}}}';}
+const P={};for(const k in FS)P[k]=prog(clipWrap(k,FS[k]));
 const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 const TEXB=new Map();let gpuBytes=0,gpuPeak=0;
 function tex(w,h,fmt,ty){const t=gl.createTexture();{const bp=fmt===gl.RGBA32F?16:fmt===gl.RGBA16F?8:fmt===gl.R8?1:4;TEXB.set(t,w*h*bp);gpuBytes+=w*h*bp;gpuPeak=Math.max(gpuPeak,gpuBytes);}gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,fmt,w,h,0,fmt===gl.R8?gl.RED:gl.RGBA,ty,null);
@@ -1194,11 +1216,16 @@ function actPoll(force){if(!actPend)return;const st_=gl.getSyncParameter(actPend
  if(st_!==gl.SIGNALED&&!force&&frameNo-actPend.frame<5)return;if(st_!==gl.SIGNALED)PERFC.forced++;
  const a=actPend.act;actPend=null;gl.deleteSync(a.sync);for(const e of a.bufs){const b=new Float32Array(NTX*NTY*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,actPBO[e.i].b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,b);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);PERFC.asyncReads++;actParse(b,e.wat,a);}
  if(a.nt===NTX*NTY)applyAct(a);}
+/* v0.53 selections: SEL = one immutable R8 target (W x H, 1 = selected) or null. Deposit/knife/pencil shaders blend their result with the old
+   pixels by selM() (uSelOn = 0 when there is no selection: no extra work, output identical to v0.52). */
+let SEL=null,selPend=null;const SELALL=new Set(),ESEL={tool:null,last:'rect',mode:0};let antT=0;
+const SELDUM=tex(1,1,gl.R8,gl.UNSIGNED_BYTE);
 function run(pr,dst,txs,uni,rect,vo){gl.useProgram(pr.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.fb:null);
  let w=dst?dst.w:cv.width,h=dst?dst.h:cv.height;if(vo){gl.viewport(vo[0],vo[1],W,H);w=W;h=H;}else gl.viewport(0,0,w,h);if(pr.u.uSz)gl.uniform2f(pr.u.uSz,W,H);if(pr.u.uFO)gl.uniform2f(pr.u.uFO,vo?-vo[0]:0,vo?-vo[1]:0);
  if(rect){gl.enable(gl.SCISSOR_TEST);gl.scissor(rect[0],rect[1],rect[2],rect[3]);}
  let unit=0;if(pr.u.tx)gl.uniform2f(pr.u.tx,1/w,1/h);if(pr.u.uQ)gl.uniform1f(pr.u.uQ,SIMIF===gl.RGBA16F?1:0);if(pr.u.uStep)gl.uniform1f(pr.u.uStep,stepN%16777216);
  for(const k in txs){if(!pr.u[k])continue;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,txs[k]);gl.uniform1i(pr.u[k],unit++);}
+ if(pr.u.uSel){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,SEL?SEL.t[0]:SELDUM);gl.uniform1i(pr.u.uSel,unit++);gl.uniform1f(pr.u.uSelOn,SEL?1:0);}
  for(const k in uni){const l=pr.u[k];if(!l)continue;const v=uni[k];if(v instanceof Float32Array)gl.uniform4fv(l,v);else if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===2)gl.uniform2fv(l,v);else if(v.length===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v);}
  gl.drawArrays(gl.TRIANGLES,0,3);if(rect)gl.disable(gl.SCISSOR_TEST);}
 function clr(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.viewport(0,0,t.w,t.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
@@ -1323,13 +1350,14 @@ let histTrimToast=false;
 function trimTex(keepTop){let n=0;while(SNAP.length>Math.max(keepTop,1)&&histTexBytes()>texBudget()){dropOldest();n++;}
  if(n){gcTex();if(!histTrimToast&&!SANDBOX){histTrimToast=true;try{toast('Older undo steps were removed to save memory.',4000);}catch(_){}}}return n;}
 function trimUndo(keepTop){trimTex(keepTop);while(SNAP.length>MAXU||(SNAP.length>15&&undoBytes()-freeSlots.length*pageBytes()/PT>UNDO_BUDGET)||(SNAP.length>2&&undoBytes()-freeSlots.length*pageBytes()/PT>2*UNDO_BUDGET)){if(SNAP.length<=keepTop)break;dropOldest();}}
-function gcTex(){const keep=new Set();layers.forEach(l=>l.tex&&keep.add(l.tex));SNAP.concat(REDO).forEach(s=>s.meta.forEach(l=>l.tex&&keep.add(l.tex)));for(const t of [...ALLT])if(!keep.has(t)){delTarget(t);ALLT.delete(t);}}
+function gcTex(){const keep=new Set();layers.forEach(l=>l.tex&&keep.add(l.tex));SNAP.concat(REDO).forEach(s=>s.meta.forEach(l=>l.tex&&keep.add(l.tex)));for(const t of [...ALLT])if(!keep.has(t)){delTarget(t);ALLT.delete(t);}
+ {const k=new Set();SEL&&k.add(SEL);selPend&&k.add(selPend);SNAP.concat(REDO).forEach(s=>s.sel&&k.add(s.sel));for(const t of [...SELALL])if(!k.has(t)){delTarget(t);SELALL.delete(t);}}}
 function clearRedo(){for(const r of REDO)for(const v of r.saved.values())freeSlot(v.sl);REDO.length=0;}
-function pushUndo(full){clearRedo();const e={meta:layers.map(l=>Object.assign({},l)),ai,tiles:new Set(),saved:new Map(),full:!!full};
+function pushUndo(full){clearRedo();const e={meta:layers.map(l=>Object.assign({},l)),ai,tiles:new Set(),saved:new Map(),full:!!full,sel:SEL};
  if(full){e.prevLive=new Set(liveTiles);for(const k of liveTiles){e.tiles.add(k);saveTile(e,k);}}
  SNAP.push(e);trimUndo(1);gcTex();}
 // v11 redo: before applying an entry, capture the current content of the same tiles as its inverse
-function inverseOf(s){const e={meta:layers.map(l=>Object.assign({},l)),ai,tiles:new Set(),saved:new Map(),full:s.full};
+function inverseOf(s){const e={meta:layers.map(l=>Object.assign({},l)),ai,tiles:new Set(),saved:new Map(),full:s.full,sel:SEL,selOnly:s.selOnly};
  if(s.full){e.prevLive=new Set(liveTiles);for(const k of liveTiles){e.tiles.add(k);saveTile(e,k);}}
  else for(const k of s.tiles){e.tiles.add(k);if(liveTiles.has(k))saveTile(e,k);}return e;}
 function undo(noRedo){recEv('u',noRedo===true?1:0);const s=SNAP.pop();if(!s)return false;
@@ -1337,6 +1365,8 @@ function undo(noRedo){recEv('u',noRedo===true?1:0);const s=SNAP.pop();if(!s)retu
  return applySnap(s);}
 function redo(){recEv('r');const r=REDO.pop();if(!r)return false;SNAP.push(inverseOf(r));trimUndo(1);return applySnap(r);}
 function applySnap(s){
+ if(s.selOnly){SEL=s.sel||null;s.meta=[];curDirty=true;gcTex();selUI();return true;}
+ SEL=s.sel||null;
  if(s.full){layers=s.meta;ai=s.ai;clearAll();const b=baseOf(layers[ai]);if(b!==EMPTY)run(P.loadBase,OL.r,{uBA:b.t[1]},{});
   for(const[k,v]of s.saved){restoreTile(k,v);wakeFull(k);}liveTiles=s.prevLive;}
  else{layers=s.meta;ai=s.ai;for(const k of s.tiles){const v=s.saved.get(k);if(v)restoreTile(k,v);else{pristineTile(k);liveTiles.delete(k);}wakeFull(k);}if(hasWater)clr(V.r);}
@@ -1349,12 +1379,16 @@ function loadActive(){clearAll();const b=baseOf(layers[ai]);if(b!==EMPTY){run(P.
 /* v0.51 groundwork (rule R1 of the editing-tools plan): every later pixel edit (selection fill/delete, transform, liquify, mask apply, import)
    goes through editCommit: one undo entry (restores the wet paint too) -> dry the live paint (watercolour finishes drying with its rims) -> bake the
    active layer -> op writes ONE new layer texture -> re-seed the sim from it -> one recorded event 'X' (replayed by rpApply, pure GPU maths, no RNG). */
-const EDIT_OPS={copy(src,dst){blitT(src,0,0,dst,0,0,W,H,2);}}; // 'copy' = identity edit (tests the plumbing; no UI)
+const lin01=c=>Math.min(Math.max(Math.pow(c,2.2),.004),.985);
+const EDIT_OPS={copy(src,dst){blitT(src,0,0,dst,0,0,W,H,2);},
+ fill(src,dst,a){const n=parseInt((a[0]||'#000000').slice(1),16);run(P.selEdit,dst,{uC:src.t[0],uA:src.t[1]},{uMode:0,uCol:[lin01((n>>16&255)/255),lin01((n>>8&255)/255),lin01((n&255)/255),1]});},
+ del(src,dst){run(P.selEdit,dst,{uC:src.t[0],uA:src.t[1]},{uMode:1,uCol:[0,0,0,1]});},
+ tolayer(src,dst){run(P.selEdit,dst,{uC:src.t[0],uA:src.t[1]},{uMode:2,uCol:[0,0,0,1]});return{add:true};}}; // 'copy' = identity edit (tests the plumbing; no UI)
 function editCommit(op,args){const f=EDIT_OPS[op];if(!f)return false;args=args||[];recEv('X',op,args);
  const wet=liveTiles.size>0;pushUndo(true);
  if(wet){st.dryAll=1;simFull();step();st.dryAll=0;}
- bakeActive();const dst=target(2);ALLT.add(dst);f(layers[ai].tex,dst,args,editScratch());
- layers[ai]=Object.assign({},layers[ai],{tex:dst});loadActive();gcTex();trimUndo(1);compFull=true;belowDirty=true;needRender=true;uiLayers&&uiLayers();
+ bakeActive();const dst=target(2);ALLT.add(dst);const fr=f(layers[ai].tex,dst,args,editScratch());
+ if(fr&&fr.add){layers.splice(ai+1,0,Object.assign(newMeta(),{tex:dst}));ai++;}else layers[ai]=Object.assign({},layers[ai],{tex:dst});loadActive();gcTex();trimUndo(1);compFull=true;belowDirty=true;needRender=true;uiLayers&&uiLayers();
  if(wet&&!SANDBOX){try{toast('Paint on this layer was dried first',3500,[['Undo',()=>undo()]]);}catch(_){}}return true;}
 function layerOp(fn,full){pushUndo(full);fn();trimUndo(1);gcTex();belowDirty=true;needRender=true;uiLayers&&uiLayers();}
 const L_={
@@ -1660,7 +1694,7 @@ function penFlush(){const q=(PF&&PF.q)||[];PF&&(PF.q=[]);if(!q.length)return;
  let n=q.length;while(n>0&&(q[n-1].raw<Math.max(.12,ref*.45)||(n>1&&q[n-1].raw<q[n-2].raw*.7)))n--;
  // remaining tail: taper pressure gently from ref towards .6*ref, never below .2; tilt frozen
  for(let i=0;i<n;i++){const f=(i+1)/Math.max(n,1);addPoint(q[i].x,q[i].y,Math.max(.3,Math.min(q[i].p,ref*(1-.25*f))),tl,q[i].ts);}}
-function endStroke(){pnLast=null;if(strokePen)penFlush();if(last&&last.pend)dab(last.x,last.y,last.p,0,last.tl);
+function endStroke(){if(SD){selEnd();return;}pnLast=null;if(strokePen)penFlush();if(last&&last.pend)dab(last.x,last.y,last.p,0,last.tl);
  if(st.tool==='knife')knifeLift();
  if(last&&!last.pend&&st.tool==='brush'&&st.flick&&st.dyn>0&&!strokePen){ // v11.3: not for pen — the pen has real lift data // lift-off: pressure falls to zero while the brush keeps moving, bristles spring back
   const D=dynE(),spN=cl(dyn.speed/1.6);const len=st.size*(.5+2.4*spN)*Math.min(1,D*1.4)/W;let x=last.x,y=last.y,d=dir.slice();const n=Math.max(6,Math.ceil(len*W/1.5));dyn.flick=1;
@@ -1685,26 +1719,26 @@ function penSample(e){if(!PF)PF={n:0,p:null,t:0,vx:0,vy:0};const n=PF.n++;
 // v11.3: pen lift-off. The S Pen ramps pressure to ~0 (and tilt drifts) over the last samples before pointerup. Keep a short delay queue so
 // that at lift-off the trailing low/falling-pressure samples can be dropped and the rest drawn as a clean taper with tilt frozen.
 const PQ=8;
-function feed(ev){const[x,y]=toUV(ev);if(strokePen){if(ev.buttons===0&&PF&&PF.n>0)return;let raw=+ev.pressure;if(!isFinite(raw))raw=0;const s=penSample(ev);
+function feed(ev){if(SD){selFeed(ev);return;}const[x,y]=toUV(ev);if(strokePen){if(ev.buttons===0&&PF&&PF.n>0)return;let raw=+ev.pressure;if(!isFinite(raw))raw=0;const s=penSample(ev);
   PF.q=PF.q||[];PF.q.push({x,y,p:s.p,raw,tl:s.tl,ts:ev.timeStamp});if(PF.q.length>PQ){const o=PF.q.shift();addPoint(o.x,o.y,o.p,o.tl,o.ts);PF.lp=o.p;PF.ltl=o.tl;}}else addPoint(x,y,pr(ev),tiltOf(ev),ev.timeStamp);}
 function pr(e){return e.pointerType==='pen'?Math.max(e.pressure||.5,.05):null;}
 function tiltOf(e){if(st.pen&&e.pointerType==='pen'){const tX=(e.tiltX||0)*(FLIP.h?-1:1),tY=(e.tiltY||0)*(FLIP.v?-1:1);
   if(tX||tY){const a=Math.tan(tX*D2R),b=Math.tan(tY*D2R);const alt=Math.atan2(1,Math.hypot(a,b));return{t:cl((Math.PI/2-alt)/(80*D2R)),phi:-Math.atan2(b,a)-view.r,pen:true};}
   if(e.altitudeAngle!=null&&e.altitudeAngle<1.55)return{t:cl((Math.PI/2-e.altitudeAngle)/(80*D2R)),phi:-Math.atan2(Math.sin(e.azimuthAngle||0)*(FLIP.v?-1:1),Math.cos(e.azimuthAngle||0)*(FLIP.h?-1:1))-view.r,pen:true};}
  return{t:st.btilt/80,phi:null,pen:false,mouse:e.pointerType!=='pen'};}
-let drawing=null;
+let drawing=null,SD=null;
 let panning=null,spaceDown=false;const touches=new Map();
 cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=devXY(e);zoomAt(x,y,Math.exp(-e.deltaY*.0015));},{passive:false});
 window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){spaceDown=true;cv.style.cursor='grab';e.preventDefault();}});
 window.addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;cv.style.cursor='crosshair';}});
 function pinch(){const p=[...touches.values()];if(p.length<2)return null;return{c:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),a:Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0])};}
 let penT=-1e9,pend=null;
-function startDraw(e,evs){try{cv.setPointerCapture(e.pointerId);}catch(_){}drawing=e.pointerId;beginStroke({keep:e.shiftKey});strokePen=e.pointerType==='pen';for(const ev of evs)feed(ev);hover=null;}
+function startDraw(e,evs){try{cv.setPointerCapture(e.pointerId);}catch(_){}drawing=e.pointerId;if(ESEL.tool){selStart(e,evs);hover=null;return;}beginStroke({keep:e.shiftKey});strokePen=e.pointerType==='pen';for(const ev of evs)feed(ev);hover=null;}
 function evCopy(e){return{buttons:e.buttons,clientX:e.clientX,clientY:e.clientY,pressure:e.pressure,tiltX:e.tiltX,tiltY:e.tiltY,altitudeAngle:e.altitudeAngle,azimuthAngle:e.azimuthAngle,pointerType:e.pointerType,timeStamp:e.timeStamp,twist:e.twist};}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penT=performance.now();
  if(e.pointerType==='touch'){if(performance.now()-penT<1500||drawing!=null&&drawing!==e.pointerId&&!touches.has(drawing))return; // palm rejection while pen is in use
   touches.set(e.pointerId,devXY(e));
-  if(touches.size>=2){pend=null;if(drawing!=null){drawing=null;endStroke();undo(true);}{const q=pinch();panning={pinch:q,p0:q,t0:e.timeStamp,moved:false,rotOn:false};}return;}
+  if(touches.size>=2){pend=null;if(drawing!=null){drawing=null;if(SD)selCancel();else{endStroke();undo(true);}}{const q=pinch();panning={pinch:q,p0:q,t0:e.timeStamp,moved:false,rotOn:false};}return;}
   pend={e:evCopy(e),id:e.pointerId,evs:[evCopy(e)],t:performance.now()};try{cv.setPointerCapture(e.pointerId);}catch(_){}return;}
  if(e.button===2&&!spaceDown){e.preventDefault();openRing(e.clientX,e.clientY);return;}
  if(e.button===1||spaceDown){try{cv.setPointerCapture(e.pointerId);}catch(_){}panning={id:e.pointerId,p:devXY(e)};e.preventDefault();return;}
@@ -1778,7 +1812,7 @@ function frame(){const now=performance.now();if(now-memT>500){memT=now;memUI();p
  F.dts.push(dt);if(F.dts.length>120)F.dts.shift();if(F.frames%30===0&&F.dts.length>=30){const q=F.dts.slice().sort((a,b)=>a-b);F.nominal=Math.max(6.5,q[Math.floor(q.length*.1)]);}F.dtE=F.dtE*.9+dt*.1; // refresh interval = 10th percentile of recent frame times
  if(TQ)tqPoll();
  if(!paused){inFrame=true;try{simFrame(dt);}finally{inFrame=false;}if(needRender){render();needRender=false;}}
- if(curDirty||drawing!=null){drawCursor();curDirty=drawing!=null;}requestAnimationFrame(frame);}
+ if(SEL&&now-antT>180){antT=now;curDirty=true;}if(curDirty||drawing!=null){drawCursor();curDirty=drawing!=null;}requestAnimationFrame(frame);}
 let perfLast=0;function perfTick(now){const F=PERF,el=Math.max(now-(perfLast||now-500),1);perfLast=now;F.stepsS=F.steps*1000/el;F.simPxS=F.simPxF/Math.max(1,F.steps);F.steps=0;F.simPxF=0;
  const busy=awake.size>0||drawing!=null;F.busy=busy;qualUI();if(busy&&(F.dtE>F.nominal*1.5||F.budget<=F.bmin*1.01))F.slowMs+=el;else F.slowMs=Math.max(0,F.slowMs-el*.5);
  if(F.slowMs>3000&&!F.hinted&&GPUINFO.igpu){F.hinted=true;igpuToast();}}
@@ -1824,7 +1858,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||(e.co
 document.addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||(e.key!=='Delete'&&e.key!=='Backspace'))return;const t=e.target;if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'&&!/^(range|checkbox|radio|button|submit|color)$/.test(t.type)))return;if(document.querySelector('dialog[open]'))return;e.preventDefault();openClear();});$('bDry').onclick=()=>{recEv('D',1);pushUndo();st.dryAll=1;};
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();}else if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();}});
 function segUI(id,key,cb){const el=$(id);el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));st[key]=b.dataset.v;cb&&cb();});}
-function setTool(v){st.tool=v;$('tool').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$('brushOpts').style.display=v==='brush'?'':'none';$('dynOpts').style.display=v==='brush'?'':'none';$('knifeOpts').style.display=v==='knife'?'':'none';$('pencilOpts').style.display=v==='pencil'?'':'none';$('sizeLab').textContent=v==='pencil'?'Pencil size':v==='knife'?'Knife size':'Brush size';}
+function setTool(v){if(ESEL.tool)editSet(null);st.tool=v;$('tool').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$('brushOpts').style.display=v==='brush'?'':'none';$('dynOpts').style.display=v==='brush'?'':'none';$('knifeOpts').style.display=v==='knife'?'':'none';$('pencilOpts').style.display=v==='pencil'?'':'none';$('sizeLab').textContent=v==='pencil'?'Pencil size':v==='knife'?'Knife size':'Brush size';}
 segUI('tool','tool',()=>{setTool(st.tool);curDirty=true;});segUI('pcolSeg','pcol');
 const setPHard=v=>{st.phard=+v;$('phard').value=v;$('phv').textContent=['2H','H','HB','B','2B','4B','6B'][Math.round(v*6)];};$('phard').oninput=e=>setPHard(e.target.value);setPHard(.5);
 const setPGrain=v=>{st.pgrain=+v;$('pgrain').value=v;$('pgv').textContent=Math.round(v*100)+'%';};$('pgrain').oninput=e=>setPGrain(e.target.value);setPGrain(.5);
@@ -1888,7 +1922,7 @@ $('preset').onchange=e=>{if(e.target.value!=='custom'){const[w,h]=e.target.value
 $('bNew').onclick=()=>{updEst();$('dlgNew').showModal();};$('nCancel').onclick=()=>$('dlgNew').close();
 $('nOk').onclick=()=>{const r=newCanvas(+$('nw').value,+$('nh').value);$('dlgNew').close();if(!r.ok)alert(r.msg);};
 function resetDoc(){pages.forEach(pg=>{delTarget(pg.w);delTarget(pg.o);});pages=[];freeSlots=[];SNAP=[];REDO=[];awake=new Set();SR.clear();liveTiles=new Set();compTiles=new Set();compFull=true;belowDirty=true;
- layers=[newMeta('Background paint')];ai=0;BSP=1;gcTex();}
+ layers=[newMeta('Background paint')];ai=0;BSP=1;SEL=null;try{selUI();}catch(_){}gcTex();}
 function newCanvas(w,h,keepLayers){w=Math.round(w);h=Math.round(h);const prev=[W,H];
  if(w<64||h<64||w>MAXTEX||h>MAXTEX)return{ok:false,msg:'Size not supported (max '+MAXTEX+' px per side).'};
  if(memEstimate(w,h)>2.2e9)return{ok:false,msg:'That canvas would need about '+fmtMB(memEstimate(w,h))+' of GPU memory, more than this prototype allows. Try a smaller size.'};
@@ -1976,6 +2010,9 @@ const ICONS={
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  share:'<path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/>',
  keys:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h0M9.5 10h0M13 10h0M16.5 10h0M8 14h8"/>',
+ selrect:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.4"/>',selell:'<ellipse cx="12" cy="12" rx="8.5" ry="6.5" stroke-dasharray="3 2.4"/>',sellasso:'<path d="M6 13.5C3.8 9.5 7.5 5.5 12.5 6c5 .5 7.5 3.5 6 6.5s-5 3.5-8.5 2.5" stroke-dasharray="3 2.4"/><path d="M10 15.2c-.6 2-.3 3.6-3.2 4.8"/>',
+ invert:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',fill:'<path d="M5 12l7-7 7 7-6 6a2 2 0 0 1-2.8 0z"/><path d="M19.2 15c1 1.5 1.5 2.5 1.5 3.3a1.5 1.5 0 0 1-3 0c0-.8.5-1.8 1.5-3.3z" fill="currentColor"/>',
+ delpx:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.4"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>',tolayer:'<rect x="3.5" y="3.5" width="10" height="10" rx="1.5" stroke-dasharray="2.6 2"/><path d="M10 14.5V19a1.5 1.5 0 0 0 1.5 1.5H19a1.5 1.5 0 0 0 1.5-1.5v-7.5A1.5 1.5 0 0 0 19 10h-4.5"/>',desel:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.4"/><path d="M4 20L20 4"/>',
  eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1"/>'};
 const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>';
 function paintIcons(root){root.querySelectorAll('[data-ic]').forEach(el=>{el.innerHTML=ic(el.dataset.ic);});}
@@ -2056,7 +2093,7 @@ function railFit(){rail.classList.remove('fit','tight','tiny');rail.style.remove
  if(!mob){fitH(64);if(!over())return;rail.style.removeProperty('--vsH');rail.classList.remove('fit');} // desktop: shorter sliders first, keep the Size / Flow / Opacity names
  rail.classList.add('tight');if(!over())return;h0=vs[0].getBoundingClientRect().height;
  fitH(36);if(over()){rail.classList.add('tiny');fitH(28);}}
-const railTop=()=>{const r=$('barR').getBoundingClientRect();rail.style.setProperty('--railTop',(r.bottom+8)+'px');if(r.width){rail.style.setProperty('--railL',r.left+'px');rail.style.setProperty('--railW',r.width+'px');}railFit();};addEventListener('resize',railTop);function setRail(c,save){railTop();rail.classList.toggle('col',c);$('railFold').setAttribute('aria-expanded',String(!c));$('railChip').setAttribute('aria-expanded',String(!c));$('railChipV').textContent=$('size').value;if(save)try{localStorage.setItem('medium-rail',c?'1':'0');}catch(_){}if(!c)requestAnimationFrame(()=>dispatchEvent(new Event('resize')));}
+const railTop=()=>{const r=$('barR').getBoundingClientRect();rail.style.setProperty('--railTop',(r.bottom+8)+'px');document.body.style.setProperty('--barRB',Math.round(r.bottom)+'px');if(r.width){rail.style.setProperty('--railL',r.left+'px');rail.style.setProperty('--railW',r.width+'px');}railFit();};addEventListener('resize',railTop);function setRail(c,save){railTop();rail.classList.toggle('col',c);$('railFold').setAttribute('aria-expanded',String(!c));$('railChip').setAttribute('aria-expanded',String(!c));$('railChipV').textContent=$('size').value;if(save)try{localStorage.setItem('medium-rail',c?'1':'0');}catch(_){}if(!c)requestAnimationFrame(()=>dispatchEvent(new Event('resize')));}
 $('railFold').onclick=()=>{setRail(true,true);$('railChip').focus();};$('railChip').onclick=()=>{setRail(false,true);$('railFold').focus();};
 $('size').addEventListener('input',()=>{$('railChipV').textContent=$('size').value;});
 setRail((()=>{try{return localStorage.getItem('medium-rail')==='1';}catch(_){return false;}})(),false);
@@ -2128,7 +2165,7 @@ cv.addEventListener('pointerdown',()=>{closeCP();if(document.body.classList.cont
 let lastTB='';
 let tbSig='';function syncTB(){const sig=[$('pn').textContent,$('col').value,st.tool,st.med,$('size').value,$('wload').value,$('bop').value,SNAP.length,REDO.length,[...sw.children].findIndex(b=>b.classList.contains('on'))].join('|');if(sig===tbSig)return;tbSig=sig;const water=isClr(),c=water?'radial-gradient(circle at 35% 35%,#fff,#cfe3ee)':$('col').value;
  document.querySelectorAll('.cdot').forEach(d=>d.style.background=c);
- $('dBrush').classList.toggle('on',st.tool==='brush');$('dKnife').classList.toggle('on',st.tool==='knife');$('dPencil').classList.toggle('on',st.tool==='pencil');$('tPencil').classList.toggle('on',st.tool==='pencil');
+ $('dBrush').classList.toggle('on',st.tool==='brush'&&!ESEL.tool);$('dKnife').classList.toggle('on',st.tool==='knife'&&!ESEL.tool);$('dPencil').classList.toggle('on',st.tool==='pencil'&&!ESEL.tool);$('tPencil').classList.toggle('on',st.tool==='pencil');
  const key=st.tool+'|'+st.med;if(key!==lastTB){lastTB=key;$('tTool').innerHTML=ic(st.tool==='knife'?'knife':'brush');$('tTool').classList.toggle('on',st.tool!=='pencil'&&false);$('tTool').setAttribute('aria-label',st.tool==='brush'?'Brush (tap for knife)':st.tool==='knife'?'Knife (tap for brush)':'Brush');
   $('dMed').innerHTML=ic(MEDS[st.med].ic)+'<span class="t">'+MEDS[st.med].lab+'</span>';$('tMed').innerHTML=ic(MEDS[st.med].ic);$('tMed').setAttribute('aria-label','Medium: '+MEDS[st.med].name);}
  vlSize.textContent=$('size').value;{const cv=$('railChipV');if(cv)cv.textContent=$('size').value;}vlLoad.textContent=Math.round($('wload').value*100)+'%';vlOp.textContent=Math.round($('bop').value*100)+'%';{const na=!opApplies(),vs=$('vsOp');vs.classList.toggle('na',na);vs.setAttribute('aria-disabled',na?'true':'false');vs.dataset.tip=na?'Opacity doesn’t apply to '+(st.tool==='knife'?'the palette knife':'clear water'):'Brush opacity: how see-through each stroke is';$('bop').disabled=na;$('bopRow').classList.toggle('na',na);$('bopNa').hidden=!na;}
@@ -2495,11 +2532,17 @@ const HELP_KEYS=[
  {id:'flip',keys:['[H]'],alt:['[Shift]','[H]'],what:'Mirror the view left–right, or flip it upside down, to check the drawing (the painting is not changed)'},
  {id:'rotate',keys:['[R]'],alt:['[Shift]','[R]'],what:'Rotate the view 15° right or left (the painting itself is not changed)'},
  {id:'keep',keys:['hold [Shift]','paint'],what:'Keep painting with what is left on the brush (dry-brush)'},
- {id:'pick',keys:['[I]'],alt:['hold [Alt]','click'],what:'Pick a colour from the painting (eyedropper)'},
+ {id:'pick',keys:['[I]'],alt:['hold [Alt]','click'],what:'Pick a colour from the painting (eyedropper). While a selection tool is active, Alt subtracts from the selection instead'},
  {id:'clearbrush',keys:['[W]'],what:'Clear water / clear medium brush on or off (no pigment: re-wets, softens and lifts dried watercolour; thins and blends wet oil or acrylic)'},
  {id:'trace',keys:['[T]'],what:'Show or hide the reference image traced over the canvas'},
  {id:'traceadj',keys:['[Shift]','[T]'],what:'Move, resize or turn the trace (drag, scroll, Shift+scroll; Esc or Enter when done)'},
  {id:'size',keys:['[LB] / [RB]'],alt:['[Shift]','[LB] / [RB]'],what:'Brush, knife or pencil size smaller / bigger (Shift for bigger steps)'},
+ {id:'select',keys:['[M]'],what:'Selection tools: rectangle, ellipse, lasso (press again to switch). Painting, Fill and Delete then only affect the selected area. Hold Shift to add to a selection, Alt to subtract'},
+ {id:'selall',keys:['['+MODK+']','[A]'],what:'Select the whole canvas'},
+ {id:'deselect',keys:['['+MODK+']','[D]'],what:'Deselect'},
+ {id:'invert',keys:['['+MODK+']','[Shift]','[I]'],what:'Invert the selection'},
+ {id:'tolayer',keys:['['+MODK+']','[J]'],what:'Copy the selection to a new layer'},
+ {id:'delpix',keys:['[Delete]'],alt:['[Backspace]'],what:'Delete the pixels inside the selection (paint on the current layer is dried first; you can undo it)'},
  {id:'clear',keys:['[Shift]','[Delete]'],alt:['[Shift]','[Backspace]'],what:'Clear the current layer (asks first; you can undo it)'},
  {id:'replay',keys:['[Y]'],what:'Replay the painting from a blank canvas, stroke by stroke, and save it as a time-lapse video'},
  {id:'esc',keys:['[Esc]'],what:'Close the colour picker, the Medium menu, this help or a dialog'}];
@@ -2731,6 +2774,7 @@ function rpApply(e){const t=e[0];
  else if(t==='C'){if(e[3]==='l')clearLayer();else if(e[3]==='a')clearAllLayers();else clearAll();}
  else if(t==='D'){if(e[3])pushUndo();st.dryAll=1;}
  else if(t==='X')editCommit(e[3],e[4]);
+ else if(t==='Q')selApply(e[3],e[4]);
  else if(t==='mb')makeBristles(true);
  else if(t==='O'){awake=new Set(liveTiles);SR.clear();lastAct=now_();while(SNAP.length)dropOldest();clearRedo();resetBrushState();}
  needRender=true;}
@@ -2969,7 +3013,7 @@ function cancelPick(){if(PK.on)hideToast();PK.id=null;pkSet(false);}
 function pkApply(hex){if(!hex)return false;applyHex(hex,true);hsv=rgb2hsv(hex2rgb(hex));if(cp.classList.contains('open')){drawSV();cpMarks();}syncTB();return true;}
 function pkMove(e){PK.pt=[e.clientX,e.clientY,e.pointerType];PK.hex=sampleUV(...pkUV(e));curDirty=true;}
 $('cpPick').onclick=()=>PK.on?cancelPick():startPick();
-cv.addEventListener('pointerdown',e=>{if(!(PK.on||e.altKey&&e.pointerType!=='touch'))return;if(e.pointerType==='touch'&&PK.id!=null)return;if(drawing!=null||panning)return;
+cv.addEventListener('pointerdown',e=>{if(!(PK.on||e.altKey&&e.pointerType!=='touch'&&!ESEL.tool))return;if(e.pointerType==='touch'&&PK.id!=null)return;if(drawing!=null||panning)return;
  e.stopImmediatePropagation();e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}PK.id=e.pointerId;if(!PK.on){PK.alt=true;pkSet(false);}pkMove(e);},{capture:true});
 cv.addEventListener('pointermove',e=>{if(PK.id===e.pointerId){e.stopImmediatePropagation();pkMove(e);return;}
  if((PK.on||PK.alt)&&e.pointerType!=='touch'&&drawing==null&&!panning){pkMove(e);}},{capture:true});
@@ -2980,7 +3024,7 @@ const pkUp=e=>{if(PK.id!==e.pointerId)return;e.stopImmediatePropagation();const 
  if(!PK.alt){PK.pt=null;PK.hex=null;}curDirty=true;};
 cv.addEventListener('pointerup',pkUp,{capture:true});cv.addEventListener('pointercancel',pkUp,{capture:true});
 cv.addEventListener('pointerleave',()=>{if(PK.id==null&&(PK.on||PK.alt)){PK.pt=null;curDirty=true;}});
-window.addEventListener('keydown',e=>{if(e.key==='Alt'&&!typingIn(e.target)&&!document.querySelector('dialog[open]')){e.preventDefault();if(!PK.alt){PK.alt=true;pkSet(PK.on,PK.touch);}}
+window.addEventListener('keydown',e=>{if(e.key==='Alt'&&!typingIn(e.target)&&!document.querySelector('dialog[open]')){e.preventDefault();if(!PK.alt&&!ESEL.tool){PK.alt=true;pkSet(PK.on,PK.touch);}}
  else if(e.key==='Escape'&&PK.on){cancelPick();}
  else if((e.key==='i'||e.key==='I')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!typingIn(e.target)&&!document.querySelector('dialog[open]')){e.preventDefault();PK.on?cancelPick():startPick();}});
 const pkAltOff=()=>{if(!PK.alt)return;PK.alt=false;if(PK.id!=null&&!PK.on){PK.id=null;}pkSet(PK.on,PK.touch);};
@@ -2997,6 +3041,95 @@ drawCursor=(orig=>function(){if(!(PK.on||PK.alt)){orig();return;}const r=cvRect(
  cg.lineWidth=1.5*d;for(const[c,w]of[['rgba(0,0,0,.6)',3*d],['#fff',1.2*d]]){cg.strokeStyle=c;cg.lineWidth=w;cg.beginPath();cg.moveTo(x-7*d,y);cg.lineTo(x-2*d,y);cg.moveTo(x+2*d,y);cg.lineTo(x+7*d,y);cg.moveTo(x,y-7*d);cg.lineTo(x,y-2*d);cg.moveTo(x,y+2*d);cg.lineTo(x,y+7*d);cg.stroke();}
  if(tch&&cy!==y){cg.strokeStyle='rgba(0,0,0,.35)';cg.lineWidth=1*d;cg.beginPath();cg.moveTo(x,y-9*d);cg.lineTo(cx,cy+(cy<y?1:-1)*(R0+lw/2+2*d));cg.stroke();}
  cg.restore();})(drawCursor);
+/* ---- v0.53 selections, part 1: rectangle / ellipse / lasso, new / add / subtract, select all / deselect / invert, fill / delete / copy to layer ---- */
+const SELI=new WeakMap(),selCv=document.createElement('canvas');
+/* mask read-back -> outline loops (marching ants) + area. Cells of s px, edges follow cell borders (interior on the left). Cached per mask. */
+function selInfo(t){let r=SELI.get(t);if(r)return r;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);
+ const f=gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_FORMAT),ty=gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_TYPE),one=(f===gl.RED&&ty===gl.UNSIGNED_BYTE),sd=one?1:4;
+ const px=new Uint8Array(W*H*sd);gl.readPixels(0,0,W,H,one?gl.RED:gl.RGBA,gl.UNSIGNED_BYTE,px);
+ let area=0,x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++)if(px[(o+x)*sd]>=128){area++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+ const s=Math.max(1,Math.ceil(Math.sqrt(W*H/1e6))),gw=Math.ceil(W/s),gh=Math.ceil(H/s),ins=new Uint8Array(gw*gh);
+ for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=Math.min(W-1,i*s+(s>>1)),y=Math.min(H-1,j*s+(s>>1));ins[j*gw+i]=px[(y*W+x)*sd]>=128?1:0;}
+ const IN=(i,j)=>i>=0&&j>=0&&i<gw&&j<gh&&ins[j*gw+i]===1,V=gw+1,nxt=new Map();
+ const add=(ax,ay,bx,by)=>{const k=ay*V+ax,a=nxt.get(k);if(a)a.push(by*V+bx);else nxt.set(k,[by*V+bx]);};
+ for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){if(!ins[j*gw+i])continue;if(!IN(i,j-1))add(i,j,i+1,j);if(!IN(i+1,j))add(i+1,j,i+1,j+1);if(!IN(i,j+1))add(i+1,j+1,i,j+1);if(!IN(i-1,j))add(i,j+1,i,j);}
+ const loops=[];
+ for(const k0 of [...nxt.keys()]){while(nxt.get(k0).length){let k=k0;const ks=[];let g=0;do{const a=nxt.get(k);if(!a||!a.length)break;ks.push(k);k=a.shift();}while(k!==k0&&++g<4e6);
+  const pts=ks.map(k=>[Math.min(W,(k%V)*s),Math.min(H,Math.floor(k/V)*s)]),o=[];
+  for(let i=0;i<pts.length;i++){const a=pts[(i+pts.length-1)%pts.length],b=pts[i],c=pts[(i+1)%pts.length];if((b[0]-a[0])*(c[1]-b[1])!==(b[1]-a[1])*(c[0]-b[0]))o.push(b[0],b[1]);}
+  if(o.length>=6)loops.push(o);}}
+ r={area,bbox:area?[x0,y0,x1+1,y1+1]:null,loops,s};SELI.set(t,r);return r;}
+function selTarget(){const t=target(1,W,H,gl.R8,gl.UNSIGNED_BYTE);SELALL.add(t);return t;}
+function selRaster(shape,p){selCv.width=W;selCv.height=H;const c=selCv.getContext('2d');c.clearRect(0,0,W,H);c.fillStyle='#fff';c.beginPath();
+ if(shape==='rect')c.rect(p[0],p[1],p[2]-p[0],p[3]-p[1]);
+ else if(shape==='ellipse')c.ellipse((p[0]+p[2])/2,(p[1]+p[3])/2,Math.abs(p[2]-p[0])/2,Math.abs(p[3]-p[1])/2,0,0,Math.PI*2);
+ else{c.moveTo(p[0],p[1]);for(let i=2;i+1<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();}
+ c.fill();const t=tex(W,H,gl.RGBA8,gl.UNSIGNED_BYTE);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,selCv);return t;}
+/* kind: 'shape' (a=[shape,mode 0 new/1 add/2 subtract,points]), 'all', 'none', 'invert'. One undo step each; recorded as event 'Q' (geometry only). */
+function selApply(kind,a){
+ if(kind==='none'){if(!SEL)return false;pushUndo();SNAP[SNAP.length-1].selOnly=true;SEL=null;gcTex();curDirty=true;selUI();return true;}
+ if(kind==='invert'&&!SEL)return false;
+ const old=SEL;let nt=selTarget(),up=null;selPend=nt;
+ try{if(kind==='shape')up=selRaster(a[0],a[2]);
+  run(P.selComb,nt,{uSo:old?old.t[0]:SELDUM,uSn:up||SELDUM},{uMode:kind==='all'?4:kind==='invert'?3:(a[1]|0),uHas:old?1:0});
+  if(up)delTex(up);
+  const inf=selInfo(nt);if(!inf.area){selPend=null;delTarget(nt);SELALL.delete(nt);if(!old||kind==='shape'&&a[1]===0)return false;nt=null;}
+  pushUndo();SNAP[SNAP.length-1].selOnly=true;SEL=nt;}finally{selPend=null;}
+ gcTex();curDirty=true;selUI();return true;}
+function selDo(kind,a){const ok=(kind==='shape')||(kind==='all')||(kind==='none'&&SEL)||(kind==='invert'&&SEL);if(!ok)return false;
+ /* record only what changes the document (a degenerate shape that selects nothing is not recorded) */
+ const r=selApply(kind,a);if(r)recEv('Q',kind,a);return r;}
+function selEdit(op){if(!SEL){try{toast('Select an area first: press M, then drag on the canvas.',2400);}catch(_){}return false;}return editCommit(op,op==='fill'?[$('col').value]:[]);}
+/* --- selection drag (one finger / mouse / pen; two fingers still navigate) --- */
+function selPt(ev){const u=toUV(ev);return[u[0]*W,u[1]*H];}
+function selStart(e,evs){const m=e.shiftKey?1:e.altKey?2:ESEL.mode,p=selPt(evs[0]);SD={tool:ESEL.tool,mode:m,x0:p[0],y0:p[1],x1:p[0],y1:p[1],pts:[p[0],p[1]],id:e.pointerId};for(let i=1;i<evs.length;i++)selFeed(evs[i]);curDirty=true;}
+function selFeed(ev){if(!SD)return;const p=selPt(ev);SD.x1=p[0];SD.y1=p[1];if(SD.tool==='lasso'){const n=SD.pts.length;if(Math.hypot(p[0]-SD.pts[n-2],p[1]-SD.pts[n-1])>=1.5&&n<40000)SD.pts.push(p[0],p[1]);}curDirty=true;}
+function selCancel(){SD=null;curDirty=true;}
+function selEnd(){const d=SD;SD=null;curDirty=true;if(!d)return;const cx=v=>Math.max(0,Math.min(W,Math.round(v))),cy=v=>Math.max(0,Math.min(H,Math.round(v)));let args=null;
+ if(d.tool==='lasso'){let pts=d.pts;const n=pts.length/2;if(n>=3){const st_=Math.ceil(n/1500);const o=[];for(let i=0;i<n;i+=st_)o.push(cx(pts[2*i]),cy(pts[2*i+1]));if(o.length>=6)args=o;}}
+ else{const x0=cx(Math.min(d.x0,d.x1)),x1=cx(Math.max(d.x0,d.x1)),y0=cy(Math.min(d.y0,d.y1)),y1=cy(Math.max(d.y0,d.y1));if(x1-x0>=2&&y1-y0>=2)args=[x0,y0,x1,y1];}
+ if(!args){if(d.mode===0&&SEL)selDo('none');return;}
+ selDo('shape',[d.tool,d.mode,args]);}
+/* --- Edit button, flyout, bar --- */
+const EF=$('ef'),EB=$('eb'),EDN={rect:'Rectangle',ellipse:'Ellipse',lasso:'Lasso (freehand)'},EDI={rect:'selrect',ellipse:'selell',lasso:'sellasso'},EDM=['New','Add','Sub'],EDMT=['new selection','add to the selection (Shift)','subtract from the selection (Alt)'];
+EF.innerHTML=Object.keys(EDN).map(k=>'<button class="ib" role="menuitem" data-sel="'+k+'">'+ic(EDI[k])+'<span>'+EDN[k]+'</span></button>').join('');
+function selUI(){try{const show=!!(ESEL.tool||SEL);EB.classList.toggle('show',show);const m=ESEL.mode;$('ebMode').textContent=EDM[m];$('ebMode').setAttribute('aria-label','Selection mode: '+EDM[m].toLowerCase());$('ebMode').dataset.tip='Mode: '+EDMT[m]+'. Click to change (Shift adds, Alt subtracts)';
+ for(const id of ['ebInv','ebFill','ebDel','ebLay','ebNone']){$(id).classList.toggle('na',!SEL);$(id).setAttribute('aria-disabled',SEL?'false':'true');}
+ const t=ESEL.tool||ESEL.last;$('dEdit').innerHTML=ic(EDI[t]);$('dEdit').classList.toggle('on',!!ESEL.tool);$('dEdit').setAttribute('aria-label','Select tools: '+EDN[t]+(ESEL.tool?' (active)':''));$('dEdit').dataset.tip='Select: '+EDN[t]+' (M)';
+ document.body.classList.toggle('editing',!!ESEL.tool);}catch(_){}}
+function editSet(tool){ESEL.tool=tool||null;if(tool)ESEL.last=tool;if(!tool&&SD)selCancel();if(tool){try{PK.on&&cancelPick();}catch(_){}try{closeCP();}catch(_){}}tbSig='';selUI();try{syncTB();}catch(_){}curDirty=true;}
+function openEF(){try{closeMP();}catch(_){}try{closeCP();}catch(_){}const a=$('dEdit').getBoundingClientRect();EF.style.left=(a.right+8)+'px';EF.style.top=Math.max(8,Math.min(a.top,innerHeight-190))+'px';[...EF.children].forEach(b=>b.classList.toggle('on',b.dataset.sel===ESEL.tool));EF.classList.add('open');$('dEdit').setAttribute('aria-expanded','true');}
+function closeEF(){EF.classList.remove('open');$('dEdit').setAttribute('aria-expanded','false');}
+$('dEdit').onclick=()=>EF.classList.contains('open')?closeEF():openEF();
+EF.addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;editSet(b.dataset.sel);closeEF();});
+document.addEventListener('pointerdown',e=>{if(EF.classList.contains('open')&&!EF.contains(e.target)&&!e.target.closest('#dEdit'))closeEF();},true);
+$('ebMode').onclick=()=>{ESEL.mode=(ESEL.mode+1)%3;selUI();};
+$('ebInv').onclick=()=>{selDo('invert');};$('ebNone').onclick=()=>{selDo('none');};$('ebFill').onclick=()=>{selEdit('fill');};$('ebDel').onclick=()=>{selEdit('del');};$('ebLay').onclick=()=>{selEdit('tolayer');};
+document.addEventListener('keydown',e=>{if(e.defaultPrevented)return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'&&e.target.type!=='range'&&e.target.type!=='checkbox'||tg==='SELECT'||tg==='TEXTAREA'||e.target&&e.target.isContentEditable)return;if(document.querySelector('dialog[open]'))return;
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&!e.altKey){if(k==='a'&&!e.shiftKey){e.preventDefault();selDo('all');}else if(k==='d'&&!e.shiftKey){e.preventDefault();selDo('none');}else if(k==='i'&&e.shiftKey){e.preventDefault();selDo('invert');}else if(k==='j'&&!e.shiftKey){e.preventDefault();selEdit('tolayer');}return;}
+ if(e.altKey)return;
+ if(k==='m'&&!e.shiftKey&&!e.repeat){e.preventDefault();const ks=Object.keys(EDN);editSet(ESEL.tool?ks[(ks.indexOf(ESEL.tool)+1)%ks.length]:ESEL.last);}
+ else if((e.key==='Delete'||e.key==='Backspace')&&!e.shiftKey&&SEL){e.preventDefault();selEdit('del');}
+ else if(e.key==='Escape'&&SD){selCancel();}});
+/* --- overlay: marching ants + shape being drawn (animated slowly, only while a selection exists) --- */
+function drawSelOverlay(){const d=devicePixelRatio||1;const P2=(x,y)=>{const q=v2s(x,y);return[q[0],cur.height-q[1]];};const path=new Path2D();
+ if(SEL){const inf=selInfo(SEL);for(const o of inf.loops){const a=P2(o[0],o[1]);path.moveTo(a[0],a[1]);for(let i=2;i<o.length;i+=2){const b=P2(o[i],o[i+1]);path.lineTo(b[0],b[1]);}path.closePath();}}
+ if(SD){const D=SD;if(D.tool==='lasso'){const a=P2(D.pts[0],D.pts[1]);path.moveTo(a[0],a[1]);for(let i=2;i<D.pts.length;i+=2){const b=P2(D.pts[i],D.pts[i+1]);path.lineTo(b[0],b[1]);}path.closePath();}
+  else if(D.tool==='rect'){const c=[[D.x0,D.y0],[D.x1,D.y0],[D.x1,D.y1],[D.x0,D.y1]].map(q=>P2(q[0],q[1]));path.moveTo(c[0][0],c[0][1]);for(let i=1;i<4;i++)path.lineTo(c[i][0],c[i][1]);path.closePath();}
+  else{const mx=(D.x0+D.x1)/2,my=(D.y0+D.y1)/2,rx=Math.abs(D.x1-D.x0)/2,ry=Math.abs(D.y1-D.y0)/2;for(let i=0;i<=72;i++){const t=i/72*6.2832,q=P2(mx+rx*Math.cos(t),my+ry*Math.sin(t));if(i)path.lineTo(q[0],q[1]);else path.moveTo(q[0],q[1]);}path.closePath();}}
+ cg.save();cg.lineJoin='round';cg.setLineDash([]);cg.lineWidth=2.6*d;cg.strokeStyle='rgba(255,255,255,.95)';cg.stroke(path);
+ cg.lineWidth=1.4*d;cg.strokeStyle='#111';cg.setLineDash([5*d,5*d]);cg.lineDashOffset=-((performance.now()/150)%10)*d;cg.stroke(path);cg.restore();}
+drawCursor=(orig=>function(){if(ESEL.tool&&!(PK.on||PK.alt)){const t=st.tool;st.tool='_edit';try{orig();}finally{st.tool=t;}}else orig();
+ if(SEL||SD)drawSelOverlay();})(drawCursor);
+Object.assign(window.paintAPI,{selApply:(k,a)=>selDo(k,a),selShape:(shape,mode,pts)=>selDo('shape',[shape,mode|0,pts]),selAll:()=>selDo('all'),selNone:()=>selDo('none'),selInvert:()=>selDo('invert'),selFill:()=>selEdit('fill'),selDelete:()=>selEdit('del'),selToLayer:()=>selEdit('tolayer'),
+ selActive:()=>!!SEL,selStats:()=>{if(!SEL)return null;const i=selInfo(SEL);return{area:i.area,bbox:i.bbox,loops:i.loops.length,s:i.s};},
+ selMask:()=>{if(!SEL)return null;const t=SEL,px=new Uint8Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);const o=new Uint8Array(W*H);for(let i=0;i<W*H;i++)o[i]=px[4*i];return{w:W,h:H,data:Array.from(o)};},
+ selPixel:(x,y)=>{if(!SEL)return null;const b=new Uint8Array(4);gl.bindFramebuffer(gl.FRAMEBUFFER,SEL.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);return b[0];},
+ editTool:()=>ESEL.tool,setEditTool:t=>editSet(t),editMode:m=>{if(m!=null){ESEL.mode=m|0;selUI();}return ESEL.mode;},selTexCount:()=>SELALL.size});
+selUI();
 Object.assign(window.paintAPI,{kmMix,kmNudge,openRing,closeRing,setGrey,pins:()=>pins.slice(),recent:()=>recent.slice(),setCpMode,cpTab,startPick,cancelPick,pickOn:()=>PK.on,pickAt:(u,v,r)=>sampleUV(u,v,r),pickApply:(u,v)=>pkApply(sampleUV(u,v)),colour:()=>$('col').value});
 // ---- v0.31 reference image: a floating window beside the painting (never painted or exported), pick colours from it, kept in this browser (IndexedDB 'refimg') ----
 const RF={src:null,cx:null,w:0,h:0,w0:0,h0:0,s:1,ox:0,oy:0,pick:false,box:null,name:'',blob:null,pts:new Map(),pid:null,pt:null,hex:null,pkGlobal:false,trace:false,trOp:.35,tp:{x:0,y:0,s:1,a:0}};
