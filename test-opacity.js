@@ -10,6 +10,15 @@
 // 4. Recorder: the opacity is recorded and the replay of glazed strokes matches the real painting.
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
 const args=process.argv.slice(2);const oi=args.indexOf('--old');const OLD=oi>=0?args[oi+1]:'index-v0.49.html';
+// v0.54 relief fix: before v0.54 every load+bake of a layer (layer switch, drying, any edit) multiplied its stored relief by .22..1
+// (matte gouache lost ~78% of its thickness each time, glossy oil nothing). The old reference builds still have that bug, so the
+// reference page gets the same one-line v0.54 fix (layerLive o1) patched in from a temp copy; everything else stays pixel-exact.
+// Checked 26 Nov 2026: v0.54 with the old line restored matches the unpatched old build exactly (max 0). See _wip/v054/relief-probe.js.
+function withReliefFix(f){const A="o1=vec4((a.x+a.y)*hf,a.x*gls,s.x,a.y*gls);}",B="vec4 Bo=texture(uBA,u);float dh=a.y-hb;o1=vec4(hb+a.x*hf+(dh>=0.||hb<=0.?dh*hf:dh),Bo.y+a.x*gls,max(Bo.z,s.x),dh>=0.||hb<=0.?Bo.w+dh*gls:Bo.w*clamp(a.y/hb,0.,1.));}";
+ const src=path.resolve(__dirname,f);const s=fs.readFileSync(src,'utf8');if(s.split(A).length!==2)return f;
+ const t=path.join(path.dirname(src),'_ref-'+path.basename(f,'.html')+'-relieffix.html');fs.writeFileSync(t,s.replace(A,B));
+ process.on('exit',()=>{try{fs.unlinkSync(t);}catch(e){}});return path.relative(__dirname,t);}
+const OLDREF=process.argv.includes('--raw-old')?OLD:withReliefFix(OLD); // --raw-old: compare with the unpatched old build
 const NEW=args.find((a,i)=>!a.startsWith('--')&&args[i-1]!=='--old')||'index.html';
 const ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
 let fails=0,n=0;const check=(c,m,x)=>{n++;console.log((c?'PASS ':'FAIL ')+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fails++;};
@@ -44,7 +53,7 @@ function pxDiff(a,b){let mx=0,s=0,big=0;for(let i=0;i<a.length;i+=4){const d=Mat
  // ---------- 1+2: coverage and 100% regression ----------
  const OPS=[1,.5,.2];
  const N=await paintAll(b,NEW,OPS);check(!N.errs.length,'no page errors while painting',N.errs.slice(0,3));
- const F=await paintAll(b,NEW,[1,1,1]),O=await paintAll(b,OLD,[1,1,1]);
+ const F=await paintAll(b,NEW,[1,1,1]),O=await paintAll(b,OLDREF,[1,1,1]);
  for(const med of MEDIA){for(const ph of ['wet','dry']){const c=cover(N.out[med][ph],OPS);console.log('  '+med+' '+ph,JSON.stringify(c));
    const tolW=.04,tolK=med==='water'||med==='ink'||med==='pencil'?.06:.04;
    check(c.w[0]>=c.w[1]-tolW&&c.w[1]>=c.w[2]-tolW,`${med} ${ph}: over white, coverage falls with opacity (100/50/20%)`,c.w);

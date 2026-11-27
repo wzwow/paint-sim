@@ -7,7 +7,7 @@ const withQ=(u,q)=>u+(u.includes('?')?'&':'?')+q;
 const VPS=[{name:'desktop',ctx:{viewport:{width:1440,height:900}}},
  {name:'mobile',ctx:{viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true}}];
 // every shortcut row the help lists must be exercised below (keeps the list honest)
-const EXPECT_KEYS=['brush','presets','knife','pencil','undo','redo','export','share','save','open','help','layers','rename','layersel','pan','zoom','zoomkey','fitkey','actual','flip','rotate','keep','pick','clearbrush','trace','traceadj','size','clear','esc','select','selall','deselect','invert','tolayer','delpix','replay'];
+const EXPECT_KEYS=['brush','presets','knife','pencil','undo','redo','export','share','save','open','help','layers','rename','layersel','pan','zoom','zoomkey','fitkey','actual','flip','rotate','keep','pick','clearbrush','trace','traceadj','size','clear','esc','select','selall','deselect','invert','xform','tolayer','delpix','replay'];
 let fails=0,VER='v0.22';const check=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined&&(!c||process.env.V)?' '+JSON.stringify(x):''));if(!c)fails++;};
 const shotName=(k,vp)=>path.join(__dirname,'screenshot-'+VER+'-'+k+'-'+vp+'.png');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -146,6 +146,8 @@ for(const vp of VPS){console.log('== '+vp.name);const mob=vp.name==='mobile';con
    check((await p.evaluate(()=>paintAPI.layers().length))===n0+1,'Ctrl+J copies the selection to a new layer (v0.53)');done.add('tolayer');
    const u0=(await st()).undo;await p.keyboard.press('Delete');await p.waitForTimeout(250);check((await st()).undo===u0+1,'Delete removes the pixels inside the selection (v0.53)');done.add('delpix');
    await p.keyboard.press('Control+d');const sd=await p.evaluate(()=>paintAPI.selActive());check(!sd,'Ctrl+D deselects (v0.53)');done.add('deselect');
+   await p.evaluate(()=>paintAPI.selShape('rect',0,[10,10,90,90]));await p.keyboard.press('v');const xa=await p.evaluate(()=>paintAPI.xfActive());await p.keyboard.press('Escape');const xb=await p.evaluate(()=>paintAPI.xfActive());
+   check(xa&&!xb,'V starts Move & transform, Esc cancels it (v0.54)',{xa,xb});done.add('xform');await p.keyboard.press('Control+d');
    await p.evaluate(()=>paintAPI.setEditTool(null));for(let i=0;i<30&&(await st()).undo>uStart;i++)await p.evaluate(()=>paintAPI.undo());}
   check(EXPECT_KEYS.every(k=>done.has(k)),'every listed shortcut was exercised',[...done]);
   // painting still works after help was used
