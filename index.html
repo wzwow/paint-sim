@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Medium — paint v0.55</title>
+<title>Medium — paint v0.56</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-version" content="medium-v0.55">
+<meta name="app-version" content="medium-v0.56">
 <meta name="theme-color" content="#161618">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -111,9 +111,14 @@ input[type=color]{width:34px;height:26px;border:0;border-radius:8px;background:n
 body.m #mb .ib{width:44px;height:44px;min-width:44px}body.m #mb .ib.chip{width:54px;min-width:54px}body.m #mb{bottom:calc(var(--vbH,48px) + 12px + env(safe-area-inset-bottom));gap:0;padding:2px;max-width:calc(100vw - 116px)}
 body.m:has(#panel.open) #mb.show{display:none} /* phone: the open panel would cover the bar; its mask row has the same buttons */
 @media (orientation:landscape) and (max-height:520px){body.m #mb{bottom:calc(var(--vbH,48px) + 8px + env(safe-area-inset-bottom))}}
-#lBtns{grid-template-columns:repeat(7,1fr)}#lBody .mini button.na{opacity:.4;cursor:default}#lBody .mini button.on{color:var(--acc);background:var(--accS)}
+#lBtns{grid-template-columns:repeat(4,1fr)} /* v0.56: 8 buttons = two rows of 4 on PC and phone (>= 44 px touch targets on a 360 px phone) */#lBody .mini button.na{opacity:.4;cursor:default}#lBody .mini button.on{color:var(--acc);background:var(--accS)}
 #lMaskAdd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#lMaskAdd[hidden],#lMaskRow[hidden]{display:none}#lMaskAdd button{padding:6px 4px;font-size:12px;min-height:36px}#lMaskAdd button.na{opacity:.45}
-body.m #lMaskAdd button{min-height:44px}#lmState{color:var(--acc)}
+body.m #lMaskAdd button{min-height:44px}
+/* v0.56 adjustment layers: type row, adjustment section, fx badge on the layer row */
+#lAdjAdd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#lAdjAdd[hidden],#lAdjSec[hidden]{display:none}#lAdjAdd button{padding:6px 4px;font-size:12px;min-height:36px;white-space:normal;line-height:1.15}body.m #lAdjAdd button{min-height:44px}
+#lAdjSec{margin-top:12px;padding:8px 10px 10px;border-radius:10px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line)}#lAdjSec .laH{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}#laTitle{font-size:12.5px;font-weight:600;color:var(--acc)}#laReset{min-height:30px;padding:4px 12px;font-size:12px}#laReset.na{opacity:.45}body.m #laReset{min-height:44px}
+#laBody .laL{margin-top:8px}#laBody input[type=range]{width:100%}#laHist{display:block;width:100%;height:44px;border-radius:6px;margin:2px 0 4px}
+.ly .lfx{display:flex;align-items:center;justify-content:center;width:40px;height:30px;border-radius:5px;background:linear-gradient(135deg,#3a3a42 50%,#d8d8de 50%);box-shadow:0 0 0 1px var(--line);color:var(--acc)}.ly .lfx svg.i{width:20px;height:20px;filter:drop-shadow(0 0 1px #000)}.ly.adj .lth{display:none}.ly.adj .bm{display:none}.ly .asum{display:block;font-size:10.5px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.25}.ly.adj .nm{line-height:1.25}#lmState{color:var(--acc)}
 .ly .lmk{flex:none;width:34px;height:30px;padding:0;border:0;border-radius:6px;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .ly .lmk canvas{display:block;max-width:30px;max-height:24px;border-radius:3px;box-shadow:0 0 0 1px var(--line);background:#000}.ly .lmk.edit canvas{box-shadow:0 0 0 2px var(--acc,#6ea8ff)}
 .ly .lmk.off::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px;background:#e5484d;transform:rotate(-35deg);border-radius:1px}.ly .lmk:focus-visible{outline:2px solid var(--acc,#6ea8ff)}
@@ -435,7 +440,7 @@ body.rp.vexp #c{object-fit:contain}
 </div>
 <div id="viewc" role="toolbar" aria-label="Canvas view"><button id="vFit" data-ic="fit" data-tip="Fit to screen (Ctrl+0)" aria-label="Fit to screen"></button><button id="v100" data-tip="Zoom to 100% (Ctrl+1)" aria-label="Zoom to 100%">1:1</button><button id="vOut" data-ic="minus" data-tip="Zoom out (Ctrl+−)" aria-label="Zoom out"></button><button id="zoomv" data-tip="Zoom: click for 100% (Ctrl+1), again to fit (Ctrl+0)" aria-label="Zoom level">100%</button><button id="vIn" data-ic="plus" data-tip="Zoom in (Ctrl++)" aria-label="Zoom in"></button><span class="vsep"></span><button id="vRL" data-ic="rotl" data-tip="Rotate view left 15° (Shift+R)" aria-label="Rotate view left"></button><button id="vRR" data-ic="rotr" data-tip="Rotate view right 15° (R)" aria-label="Rotate view right"></button><button id="rotv" disabled data-tip="Straighten the view (shows current angle)" aria-label="Reset rotation">0°</button><button id="vFH" data-ic="fliph" data-tip="Mirror view left–right (H)" aria-label="Flip view horizontally" aria-pressed="false"></button><button id="vFV" data-ic="flipv" data-tip="Mirror view upside down (Shift+H)" aria-label="Flip view vertically" aria-pressed="false"></button><button id="vSun" data-ic="sun" data-tip="Light &amp; relief (Shift+L)" aria-label="Light and relief" aria-haspopup="dialog" aria-expanded="false" aria-controls="lp"></button><button id="vGrey" data-ic="grey" data-tip="Value check: greyscale view (Shift+V)" aria-label="Greyscale value check" aria-pressed="false"></button><button id="vFlat" data-ic="flat" data-tip="Flat view: hide lighting to judge colour (Shift+F)" aria-label="Flat view" aria-pressed="false"></button><span class="vsep"></span><button id="vClr" data-ic="trash" data-tip="Clear layer… (Shift+Delete)" aria-label="Clear layer" aria-haspopup="dialog"></button></div>
 <!-- top-left: brand + document actions -->
-<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.55</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
+<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.56</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
  <span class="sep dk"></span><button class="ib dk" id="tNew" data-tip="New canvas" aria-label="New canvas" data-ic="file"></button><button class="ib dk" id="tExp" data-tip="Export… (Ctrl+Shift+E)" aria-label="Export image" aria-haspopup="dialog" data-ic="download"></button><button class="ib dk" id="tShare" data-tip="Share… (Ctrl+Shift+S)" aria-label="Share painting" aria-haspopup="dialog" data-ic="share"></button><button class="ib dk" id="tRep" data-tip="Replay &amp; time-lapse video (Y)" aria-label="Replay painting" aria-haspopup="dialog" aria-expanded="false" data-ic="replay"></button><span class="sep dk"></span><button class="ib dk" id="bUndo" data-tip="Undo (Ctrl+Z)" aria-label="Undo" data-ic="undo"></button><button class="ib dk" id="bRedo" data-tip="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-ic="redo"></button><span class="sp dk"></span><span id="docT" class="dk"></span><span class="sp dk"></span><button class="ib dk" id="tRef" data-tip="Reference image" aria-label="Reference image" data-ic="image"></button><button class="ib dk" id="tLay" data-tip="Layers (L)" aria-label="Layers" aria-expanded="false" aria-controls="panel" data-ic="layers"></button><button class="ib dk" id="tHelp" data-tip="Help &amp; shortcuts (?)" aria-label="Help and keyboard shortcuts" aria-haspopup="dialog" data-ic="help"></button><button class="ib dk" id="dSet" data-tip="Settings" aria-label="Settings" data-ic="sliders"></button></div>
 <!-- top-right: tools -->
 <div id="barR" class="fl"><button class="ib" id="dBrush" data-tip="Brush (B)" aria-label="Brush" data-ic="brush"></button><button class="ib" id="dPencil" data-tip="Pencil (G)" aria-label="Pencil" data-ic="pencil"></button><button class="ib" id="dKnife" data-tip="Palette knife (K)" aria-label="Palette knife" data-ic="knife"></button><button class="ib" id="dPick" data-tip="Eyedropper (I or Alt+click)" aria-label="Eyedropper" data-ic="pipette"></button><button class="ib" id="dEdit" data-tip="Select: rectangle, ellipse, lasso (M)" aria-label="Select tools" aria-haspopup="true" aria-expanded="false" data-ic="selrect"></button>
@@ -550,12 +555,14 @@ body.rp.vexp #c{object-fit:contain}
 </div>
 <div id="lBody" role="tabpanel" aria-labelledby="pTabLay" hidden>
  <div id="layers"></div>
- <div class="mini" id="lBtns"><button id="lAdd" title="Add layer" aria-label="Add layer" data-ic="plus"></button><button id="lRen" title="Rename layer (F2)" aria-label="Rename layer" data-ic="pencil"></button><button id="lDel" title="Delete layer" aria-label="Delete layer" data-ic="trash"></button><button id="lUp" title="Move up" aria-label="Move up" data-ic="up"></button><button id="lDown" title="Move down" aria-label="Move down" data-ic="down"></button><button id="lMerge" title="Merge down" aria-label="Merge down" data-ic="merge"></button><button id="lMask" title="Add layer mask" aria-label="Add layer mask" aria-expanded="false" aria-controls="lMaskAdd" data-ic="mask"></button></div>
+ <div class="mini" id="lBtns"><button id="lAdd" title="Add layer" aria-label="Add layer" data-ic="plus"></button><button id="lRen" title="Rename layer (F2)" aria-label="Rename layer" data-ic="pencil"></button><button id="lDel" title="Delete layer" aria-label="Delete layer" data-ic="trash"></button><button id="lUp" title="Move up" aria-label="Move up" data-ic="up"></button><button id="lDown" title="Move down" aria-label="Move down" data-ic="down"></button><button id="lMerge" title="Merge down" aria-label="Merge down" data-ic="merge"></button><button id="lMask" title="Add layer mask" aria-label="Add layer mask" aria-expanded="false" aria-controls="lMaskAdd" data-ic="mask"></button><button id="lAdj" title="Add adjustment layer (brightness/contrast, hue/saturation, levels)" aria-label="Add adjustment layer" aria-expanded="false" aria-controls="lAdjAdd" data-ic="adj"></button></div>
  <div id="lMaskAdd" role="group" aria-label="Add a layer mask" hidden><button id="lmRev" class="btn" title="Mask that shows the whole layer">Reveal all</button><button id="lmHide" class="btn" title="Mask that hides the whole layer">Hide all</button><button id="lmSel" class="btn" title="Show only the selected area">From selection</button></div>
+ <div id="lAdjAdd" role="group" aria-label="Add an adjustment layer" hidden><button id="laBC" class="btn" title="Brightness / Contrast adjustment layer">Brightness / Contrast</button><button id="laHSL" class="btn" title="Hue / Saturation / Lightness adjustment layer">Hue / Saturation</button><button id="laLV" class="btn" title="Levels adjustment layer">Levels</button></div>
+ <div id="lAdjSec" role="group" aria-labelledby="laTitle" hidden><div class="laH"><span id="laTitle">Adjustment</span><button id="laReset" class="btn" title="Reset this adjustment">Reset</button></div><div id="laBody"></div></div>
  <div id="lMaskRow" hidden><div class="lab" style="margin-top:12px"><span>Layer mask</span><span id="lmState"></span></div><div class="mini"><button id="lmBrush" title="Mask brush: paint the mask (black hides, white shows)" aria-label="Mask brush" aria-pressed="false" data-ic="mkbrush"></button><button id="lmInv" title="Invert mask" aria-label="Invert mask" data-ic="invert"></button><button id="lmOn" title="Turn the mask off (show the whole layer)" aria-label="Turn the mask off (show the whole layer)" data-ic="eye"></button><button id="lmOv" title="Show the mask as a red overlay" aria-label="Show mask overlay" aria-pressed="false" data-ic="mkov"></button><button id="lmApply" title="Apply mask: bake it into the layer" aria-label="Apply mask" data-ic="mkapply"></button><button id="lmDel" title="Delete mask" aria-label="Delete mask" data-ic="trash"></button></div></div>
  <div class="lab" style="margin-top:14px"><span>Layer opacity</span><span id="lov"></span></div><input id="lop" aria-label="Layer opacity" type="range" min="0" max="1" step="0.01" value="1">
  <div class="lab" style="margin-top:10px"><span>Blend</span></div><select id="lblend" aria-label="Blend mode"></select>
- <div class="hint" style="margin-top:12px">You paint on the highlighted layer. Double-tap or double-click a name to rename it; the bin on that row clears it (you can undo). The mask button adds a layer mask: paint it black to hide parts of the layer, white to show them again.</div></div>
+ <div class="hint" style="margin-top:12px">You paint on the highlighted layer. Double-tap or double-click a name to rename it; the bin on that row clears it (you can undo). The mask button adds a layer mask: paint it black to hide parts of the layer, white to show them again. The half-circle button adds an adjustment layer (brightness/contrast, hue/saturation, levels): it changes the colours of everything below it, can be edited any time, and its mask limits where it applies.</div></div>
 </div>
 <dialog id="dlgNew"><h2>New canvas</h2><div class="sub2">Pick a preset or enter a custom size.</div>
  <select id="preset"><option value="1024x768">1024 × 768</option><option value="1536x1024">1536 × 1024</option><option value="2048x1536">2048 × 1536</option><option value="2048x2048">Square 2048</option><option value="1754x2480">A4 portrait 150 dpi (1754 × 2480)</option><option value="2480x3508">A4 portrait 300 dpi (2480 × 3508)</option><option value="3508x4961">A3 portrait 300 dpi (3508 × 4961)</option><option value="4096x4096">Square 4096</option><option value="custom">Custom…</option></select>
@@ -641,7 +648,9 @@ body.rp.vexp #c{object-fit:contain}
   <li><b>Rename:</b> the pencil button, a double-click or double-tap on the name<span class="dk">, or F2</span>.</li>
   <li>The arrows move a layer up or down; <b>Merge down</b> joins it with the layer below.</li>
   <li><b>Layer opacity</b> and <b>Blend</b> in the Layers tab apply to the whole current layer. 18 blend modes, grouped like Photoshop: Normal · Darken, Multiply, Colour burn, Linear burn · Lighten, Screen, Colour dodge, Linear dodge (add) · Overlay, Soft light, Hard light · Difference, Exclusion · Hue, Saturation, Colour, Luminosity. New paintings blend like Photoshop (on display colours); paintings saved before v0.51 keep their old look for normal, multiply, screen and overlay. Blend only changes colour: the paint's relief and gloss stay as they are.</li>
-  <li><b>Clear layer</b> (the bin at the end of the view bar, the bin on the active layer row in the Layers tab, or Shift+Delete) clears only the current layer.</li></ul></section>
+  <li><b>Clear layer</b> (the bin at the end of the view bar, the bin on the active layer row in the Layers tab, or Shift+Delete) clears only the current layer.</li>
+  <li><b>Layer masks</b> (the mask button): paint a layer's mask black to hide parts of the layer and white to show them again; tap the mask thumbnail on the row to paint it.</li>
+  <li><b>Adjustment layers</b> (the half-circle button): Brightness / Contrast, Hue / Saturation (with Colourize) and Levels. They change the colours of everything below them without touching the paint or its relief, and stay editable: select one and its sliders appear under the layer list (each release is one undo step; double-click a slider to reset it). Opacity, hiding and a mask work as on any layer; <b>Merge down</b> applies one to the paint layer below. You can't paint on an adjustment layer.</li></ul></section>
  </div>
  <section class="hSec" id="hsExport"><h3><span data-ic="download"></span>Export</h3><ul>
   <li><b>Export image</b>: <span class="dk">the download button at the top left, <span class="kmod">Ctrl</span>+Shift+E, or </span>Settings › Export &amp; projects. Choose PNG, JPEG or WebP; with paper or transparent; all visible layers or the current one; 1× or 2×.<span class="mo"> Share sends it straight to another app.</span></li>
@@ -1158,6 +1167,22 @@ FS.maskOp=`uniform sampler2D uM;uniform float uMode;out vec4 o;
 void main(){float m=texelFetch(uM,ivec2(gl_FragCoord.xy),0).r;o=vec4(uMode>.5?1.-m:m,0.,0.,1.);}`;
 FS.maskMul=`uniform sampler2D uC,uA,uM;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);float m=texelFetch(uM,p,0).r;o0=texelFetch(uC,p,0)*m;o1=texelFetch(uA,p,0)*m;}`;
+/* v0.56 adjustment pass: straight colour -> gamma-encoded (1/2.2) -> adjust -> mixed by opacity x mask (gamma) -> back to linear, premultiplied.
+   Relief / gloss (o1) copied untouched. uT 0 = brightness/contrast, 1 = hue/saturation/lightness (+colourize), 2 = levels. */
+FS.adj=`uniform sampler2D uAC,uAA,uM;uniform float uOp,uMOn,uT;uniform vec4 uP0,uP1;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+vec3 aHsl(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(mx+mn)*.5,d=mx-mn;if(d<1e-6)return vec3(0.,0.,l);float s=l>.5?d/(2.-mx-mn):d/(mx+mn);float h;
+ if(mx==c.r)h=(c.g-c.b)/d+(c.g<c.b?6.:0.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;return vec3(h/6.,s,l);}
+float aH2(float p,float q,float t){t=t-floor(t);if(t<1./6.)return p+(q-p)*6.*t;if(t<.5)return q;if(t<2./3.)return p+(q-p)*(2./3.-t)*6.;return p;}
+vec3 aRgb(vec3 h){if(h.y<1e-6)return vec3(h.z);float q=h.z<.5?h.z*(1.+h.y):h.z+h.y-h.z*h.y,p=2.*h.z-q;return vec3(aH2(p,q,h.x+1./3.),aH2(p,q,h.x),aH2(p,q,h.x-1./3.));}
+vec3 adjF(vec3 g){if(uT<.5){g=pow(g,vec3(uP0.x));g=(g-.5)*uP0.y+.5;}
+ else if(uT<1.5){vec3 h=aHsl(g);if(uP0.w>.5){h.x=uP0.x;h.y=uP0.y;}else{h.x=h.x+uP0.x;h.x=h.x-floor(h.x);h.y=clamp(h.y*uP0.y,0.,1.);}g=aRgb(h);g=uP0.z>0.?mix(g,vec3(1),uP0.z):mix(g,vec3(0),-uP0.z);}
+ else{g=clamp((g-uP0.x)/max(uP0.y-uP0.x,1e-4),0.,1.);g=pow(g,vec3(uP0.z));g=uP0.w+g*(uP1.x-uP0.w);}
+ return clamp(g,0.,1.);}
+void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec4 C=texelFetch(uAC,p,0);o1=texelFetch(uAA,p,0);float op=uOp;if(uMOn>.5)op*=texelFetch(uM,p,0).r;
+ if(C.a<=1e-5||op<=0.){o0=C;return;}vec3 g=pow(clamp(C.rgb/C.a,0.,1.),vec3(1./2.2));g=mix(g,adjF(g),op);o0=vec4(pow(g,vec3(2.2))*C.a,C.a);}`;
+/* v0.56 Levels histogram: every k-th pixel of the composite below, gamma-encoded straight colour (RGBA8) */
+FS.adjDown=`uniform sampler2D uC;uniform float uDS;out vec4 o;
+void main(){ivec2 mx=textureSize(uC,0)-1;vec4 C=texelFetch(uC,min(ivec2(gl_FragCoord.xy)*int(uDS+.5),mx),0);o=vec4(C.a>1e-5?pow(clamp(C.rgb/C.a,0.,1.),vec3(1./2.2)):vec3(0),C.a);}`;
 FS.maskThumb=`uniform sampler2D uM;uniform vec2 uTS;out vec4 o;
 void main(){highp vec2 sz=vec2(textureSize(uM,0)),s=sz/uTS,b=floor(gl_FragCoord.xy)*s;float a=0.;for(int j=0;j<4;j++)for(int i=0;i<4;i++)a+=texelFetch(uM,ivec2(min(b+(vec2(i,j)+.5)*s*.25,sz-1.)),0).r;a/=16.;o=vec4(a,a,a,1.);}`;
 /* v0.54 transform: resample the layer (colour + relief) by the inverse matrix, bilinear via texelFetch (exact copy when the map hits texel centres).
@@ -1373,7 +1398,20 @@ const BLEND_UI=[['',[['normal','Normal']]],['Darken',[['darken','Darken'],['mult
 const BLEND_LABEL={};BLEND_UI.forEach(g=>g[1].forEach(([k,v])=>BLEND_LABEL[k]=v));
 let BSP=1; // document blend space (see BLIB): 1 = gamma (new documents), 0 = linear (files from v0.50 and older)
 function blendU(l,op){return{uOp:op,uMode:MODES[l.blend]||0,uBS:BSP,__m:l.mask&&l.maskOn!==false?l.mask.t[0]:null};} // v0.55: __m = layer mask (bound by run) // the one way every layer composite gets its blend uniforms
-function layerDraws(l){return!!(l&&l.vis&&l.tex);} // does this layer contribute pixels to the composite
+function layerDraws(l){return!!(l&&l.vis&&(l.tex||adjDraws(l)));} // does this layer contribute pixels to the composite (v0.56: or an adjustment pass)
+/* v0.56 adjustment layers: meta.kind 'adj' (no texture) + adj {t: 'bc'|'hsl'|'lv', p: params}. One colour-only pass (FS.adj) in the composite chain.
+   Identity params, hidden or 0 % opacity = no pass at all, so the output is bit-identical to having no adjustment layer. */
+const ADJ_T={bc:{n:'Brightness/Contrast',d:{b:0,c:0}},hsl:{n:'Hue/Saturation',d:{h:0,s:0,l:0,col:0}},lv:{n:'Levels',d:{ib:0,g:1,iw:255,ob:0,ow:255}}};
+const ADJ_R={b:[-100,100,1],c:[-100,100,1],h:[-180,180,1],s:[-100,100,1],l:[-100,100,1],col:[0,1,1],ib:[0,253,1],g:[.1,9.99,.01],iw:[2,255,1],ob:[0,255,1],ow:[0,255,1]};
+function isAdj(l){return!!(l&&l.kind==='adj');}
+function adjNorm(t,p){const d=ADJ_T[t].d,o={};for(const k in d){const r=ADJ_R[k];let v=p&&p[k]!=null?+p[k]:d[k];if(!isFinite(v))v=d[k];v=Math.min(r[1],Math.max(r[0],Math.round(v/r[2])*r[2]));o[k]=+v.toFixed(2);}
+ if(t==='lv'&&o.iw<o.ib+2)o.iw=Math.min(255,o.ib+2);return o;}
+function adjIdent(a){const d=ADJ_T[a.t].d;for(const k in d)if(a.p[k]!==d[k])return false;return true;}
+function adjDraws(l){return!!(isAdj(l)&&l.vis&&l.op>0&&!adjIdent(l.adj));}
+function adjUni(a){const p=a.p;if(a.t==='bc')return{uT:0,uP0:[Math.pow(2,-p.b/70),Math.pow(4,p.c/100),0,0],uP1:[0,0,0,0]};
+ if(a.t==='hsl'){const h=p.h/360;return p.col?{uT:1,uP0:[h-Math.floor(h),p.s>=0?.25+.75*p.s/100:.25*(1+p.s/100),p.l/100,1],uP1:[0,0,0,0]}:{uT:1,uP0:[h,1+p.s/100,p.l/100,0],uP1:[0,0,0,0]};}
+ return{uT:2,uP0:[p.ib/255,p.iw/255,1/p.g,p.ob/255],uP1:[p.ow/255,0,0,0]};}
+function adjU(l){return Object.assign({uOp:l.op,__m:l.mask&&l.maskOn!==false?l.mask.t[0]:null},adjUni(l.adj));}
 const surface={type:0,scale:1,ground:'#f7f1e4',show:true};
 const PR=[.35,.12,.7,.6,.45,.04];
 // v0.20 watercolour feathering strength per surface (cold, hot, rough, linen, cotton, panel)
@@ -1424,7 +1462,8 @@ function applySnap(s){
  else{layers=s.meta;ai=s.ai;for(const k of s.tiles){const v=s.saved.get(k);if(v)restoreTile(k,v);else{pristineTile(k);liveTiles.delete(k);}wakeFull(k);}if(hasWater)clr(V.r);}
  for(const v of s.saved.values())freeSlot(v.sl);s.meta=[];last=null;belowDirty=true;lastAct=now_();needRender=true;gcTex();uiLayers&&uiLayers();return true;}
 function baseOf(l){return l&&l.tex?l.tex:EMPTY;}
-function bakeActive(){const t=target(2);ALLT.add(t);const b=baseOf(layers[ai]);
+function bakeActive(){if(isAdj(layers[ai]))return; // v0.56: an adjustment layer never gets a texture
+ const t=target(2);ALLT.add(t);const b=baseOf(layers[ai]);
  run(P.layerLive,t,{uS:WT.r.t[0],uF:WT.r.t[1],uD:WT.r.t[2],uO0:OL.r.t[0],uO1:OL.r.t[1],uO2:OL.r.t[2],uBC:b.t[0],uBA:b.t[1]},{});layers[ai].tex=t;}
 function loadActive(){clearAll();const b=baseOf(layers[ai]);if(b!==EMPTY){run(P.loadBase,OL.r,{uBA:b.t[1]},{});}if(hasWater)clr(V.r);
  awake=new Set();SR.clear();simRect=null;belowDirty=true;needRender=true;}
@@ -1436,7 +1475,7 @@ const EDIT_OPS={copy(src,dst){blitT(src,0,0,dst,0,0,W,H,2);},
  fill(src,dst,a){const n=parseInt((a[0]||'#000000').slice(1),16);run(P.selEdit,dst,{uC:src.t[0],uA:src.t[1]},{uMode:0,uCol:[lin01((n>>16&255)/255),lin01((n>>8&255)/255),lin01((n&255)/255),1]});},
  del(src,dst){run(P.selEdit,dst,{uC:src.t[0],uA:src.t[1]},{uMode:1,uCol:[0,0,0,1]});},
  tolayer(src,dst){run(P.selEdit,dst,{uC:src.t[0],uA:src.t[1]},{uMode:2,uCol:[0,0,0,1]});return{add:true};}}; // 'copy' = identity edit (tests the plumbing; no UI)
-function editCommit(op,args){const f=EDIT_OPS[op];if(!f)return false;args=args||[];recEv('X',op,args);
+function editCommit(op,args){const f=EDIT_OPS[op];if(!f)return false;if(isAdj(layers[ai])){try{adjRefuse(op==='maskapply'?'Masks on adjustment layers stay masks.':'');}catch(_){}return false;}args=args||[];recEv('X',op,args);
  const wet=liveTiles.size>0;pushUndo(true);
  if(wet){st.dryAll=1;simFull();step();st.dryAll=0;}
  bakeActive();const dst=target(2);ALLT.add(dst);const fr=f(layers[ai].tex,dst,args,editScratch());
@@ -1449,9 +1488,10 @@ const L_={
  select(i){if(i===ai||i<0||i>=layers.length)return;layerOp(()=>{bakeActive();ai=i;loadActive();},true);},
  up(){if(ai>=layers.length-1)return;layerOp(()=>{const l=layers.splice(ai,1)[0];layers.splice(ai+1,0,l);ai++;});},
  down(){if(ai<=0)return;layerOp(()=>{const l=layers.splice(ai,1)[0];layers.splice(ai-1,0,l);ai--;});},
- merge(){if(ai<=0)return;layerOp(()=>{bakeActive();const up=layers[ai],lo=layers[ai-1];const t=target(2);ALLT.add(t);let b=baseOf(lo),tm=null;const u=baseOf(up);
+ merge(){if(ai<=0)return;if(isAdj(layers[ai-1])){try{adjRefuse('You can’t merge onto an adjustment layer.');}catch(_){}return;}layerOp(()=>{bakeActive();const up=layers[ai],lo=layers[ai-1];const t=target(2);ALLT.add(t);let b=baseOf(lo),tm=null;const u=baseOf(up);
   if(lo.mask&&lo.maskOn!==false){tm=target(2);run(P.maskMul,tm,{uC:b.t[0],uA:b.t[1],uM:lo.mask.t[0]},{});b=tm;} // v0.55: the lower layer's mask is applied (the upper one is applied by blendU)
-  run(P.blend,t,{uAC:b.t[0],uAA:b.t[1],uLC:u.t[0],uLA:u.t[1]},blendU(up,up.vis?up.op:0));if(tm)delTarget(tm);
+  if(isAdj(up)){if(adjDraws(up))run(P.adj,t,{uAC:b.t[0],uAA:b.t[1]},adjU(up));else blitT(b,0,0,t,0,0,W,H,2);} // v0.56: merging an adjustment = apply it to the paint layer below
+  else run(P.blend,t,{uAC:b.t[0],uAA:b.t[1],uLC:u.t[0],uLA:u.t[1]},blendU(up,up.vis?up.op:0));if(tm)delTarget(tm);
   layers[ai-1]=Object.assign({},lo,{tex:t,mask:null,maskOn:true});layers.splice(ai,1);ai--;loadActive();},true);},
  vis(i,v){layerOp(()=>{layers[i]=Object.assign({},layers[i],{vis:v});});},
  rename(i,n){layerOp(()=>{layers[i]=Object.assign({},layers[i],{name:n});});},
@@ -1677,13 +1717,13 @@ function ensureBelow(){if(!belowDirty)return false;belowDirty=false;
  run(P.surf,SURF1,{},{uGround:hexLin(surface.ground),uShow:surface.show?1:0});
  const bl=layers.slice(0,ai).filter(layerDraws);if(!bl.length)return true;ensureT('BELOW');if(bl.length>1)ensureT('TMP');
  let t=BELOW,seq=[];for(let i=0;i<bl.length;i++){seq.unshift(t);t=t===BELOW?TMP:BELOW;}
- let src=SURF1;bl.forEach((l,i)=>{run(P.blend,seq[i],{uAC:src.t[0],uAA:src.t[1],uLC:l.tex.t[0],uLA:l.tex.t[1]},blendU(l,l.op));src=seq[i];});return true;}
+ let src=SURF1;bl.forEach((l,i)=>{if(isAdj(l))run(P.adj,seq[i],{uAC:src.t[0],uAA:src.t[1]},adjU(l));else run(P.blend,seq[i],{uAC:src.t[0],uAA:src.t[1],uLC:l.tex.t[0],uLA:l.tex.t[1]},blendU(l,l.op));src=seq[i];});return true;}
 function liveLayer(dst){const b=baseOf(layers[ai]);run(P.layerLive,dst,{uS:WT.r.t[0],uF:WT.r.t[1],uD:WT.r.t[2],uO0:OL.r.t[0],uO1:OL.r.t[1],uO2:OL.r.t[2],uBC:b.t[0],uBA:b.t[1]},{});}
 let compFull=true;
-function compositeRects(rects){const B=belowSrc(),act=layers[ai],b=baseOf(act);const above=layers.slice(ai+1).filter(layerDraws);
+function compositeRects(rects){const B=belowSrc(),act=layers[ai],b=baseOf(act);const above=(adjDraws(act)?[act]:[]).concat(layers.slice(ai+1).filter(layerDraws)); // v0.56: an active adjustment layer = empty live slot + its pass
  const seq=above.length?chainTargets(1+above.length):[OUT];const R=rects||[null];
  for(const r of R)run(P.liveBlend,seq[0],{uS:WT.r.t[0],uF:WT.r.t[1],uD:WT.r.t[2],uO0:OL.r.t[0],uO1:OL.r.t[1],uO2:OL.r.t[2],uBC:b.t[0],uBA:b.t[1],uAC:B.t[0],uAA:B.t[1]},blendU(act,act.vis?act.op:0),r);
- above.forEach((l,i)=>{for(const r of R)run(P.blend,seq[i+1],{uAC:seq[i].t[0],uAA:seq[i].t[1],uLC:l.tex.t[0],uLA:l.tex.t[1]},blendU(l,l.op),r);});}
+ above.forEach((l,i)=>{for(const r of R){if(isAdj(l))run(P.adj,seq[i+1],{uAC:seq[i].t[0],uAA:seq[i].t[1]},adjU(l),r);else run(P.blend,seq[i+1],{uAC:seq[i].t[0],uAA:seq[i].t[1],uLC:l.tex.t[0],uLA:l.tex.t[1]},blendU(l,l.op),r);}});}
 function composite(){if(ensureBelow())compFull=true;
  if(compFull){compositeRects(null);compFull=false;compTiles.clear();}else if(compTiles.size){compositeRects(spansOf(compTiles));compTiles.clear();}
  return OUT;}
@@ -1995,7 +2035,7 @@ function exportData(kind,x2){const k=x2?2:1;const out=[];const src=composite();
  else if(kind==='height'){const a=readTarget(src,1),p=readTarget(PAPER,0);const pr=PR[surface.type];let mx=1e-6;const hgt=new Float32Array(W*H);
   for(let i=0;i<W*H;i++){hgt[i]=a[4*i]+p[4*i]*pr;if(hgt[i]>mx)mx=hgt[i];}const px=new Uint8Array(W*H*4);for(let i=0;i<W*H;i++){const v=Math.round(255*Math.sqrt(hgt[i]/mx));px[4*i]=px[4*i+1]=px[4*i+2]=v;px[4*i+3]=255;}
   out.push(['painting-height.png',pixelsToCanvas(px,W,H)]);}
- else if(kind==='layers'){layers.forEach((l,i)=>{let t=l.tex;if(i===ai){t=target(2);liveLayer(t);}if(!t)return;let tm=null;if(l.mask&&l.maskOn!==false){tm=target(2);run(P.maskMul,tm,{uC:t.t[0],uA:t.t[1],uM:l.mask.t[0]},{});}out.push(['layer-'+(i+1)+'-'+l.name.replace(/[^\w-]+/g,'_')+'.png',renderOut(tm||t,4,k)]);if(tm)delTarget(tm);if(i===ai)delTarget(t);});}
+ else if(kind==='layers'){layers.forEach((l,i)=>{if(isAdj(l))return;let t=l.tex;if(i===ai){t=target(2);liveLayer(t);}if(!t)return;let tm=null;if(l.mask&&l.maskOn!==false){tm=target(2);run(P.maskMul,tm,{uC:t.t[0],uA:t.t[1],uM:l.mask.t[0]},{});}out.push(['layer-'+(i+1)+'-'+l.name.replace(/[^\w-]+/g,'_')+'.png',renderOut(tm||t,4,k)]);if(tm)delTarget(tm);if(i===ai)delTarget(t);});}
  return out;}
 function download(name,blob){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
 async function doExport(kind,x2){for(const[n,c]of exportData(kind,x2)){const b=await new Promise(r=>c.toBlob(r,'image/png'));download(n,b);}}
@@ -2006,7 +2046,7 @@ function toHalf(v){f32[0]=v;const x=u32[0];const s=(x>>>16)&0x8000;let e=((x>>>2
 function fromHalf(h){const s=h&0x8000?-1:1,e=(h>>>10)&31,m=h&1023;return e===0?s*m*5.960464477539063e-8:e===31?(m?NaN:s*Infinity):s*Math.pow(2,e-15)*(1+m/1024);}
 function texList(){const L=[];layers.forEach(l=>{if(l.tex){L.push([l.tex,0],[l.tex,1]);}});for(const t of [WT.r,OL.r])for(let i=0;i<3;i++)L.push([t,i]);return L;}
 function readSim(t,i){return t===ZERO3?new Float32Array(W*H*4):readTarget(t,i);}
-async function saveProjectBytes(){const rb=recBytes();const hdr={app:'medium-paint-proto',version:10,W,H,surface:Object.assign({},surface),ai,layers:layers.map(l=>{const o={name:l.name,vis:l.vis,op:l.op,blend:l.blend,has:!!l.tex};if(l.mask){o.mask=true;o.maskOn=l.maskOn!==false;}return o;})};if(BSP)hdr.bs=1;if(rb)hdr.rec=rb.length;{const mb=[];layers.forEach((l,i)=>{if(l.mask)mb.push(i);});if(mb.length)hdr.maskBlocks=mb;}
+async function saveProjectBytes(){const rb=recBytes();const hdr={app:'medium-paint-proto',version:layers.some(isAdj)?11:10,W,H,surface:Object.assign({},surface),ai,layers:layers.map(l=>{const o={name:l.name,vis:l.vis,op:l.op,blend:l.blend,has:!!l.tex};if(isAdj(l)){o.has=false;o.kind='adj';o.adj={t:l.adj.t,p:Object.assign({},l.adj.p)};}if(l.mask){o.mask=true;o.maskOn=l.maskOn!==false;}return o;})};if(BSP)hdr.bs=1;if(rb)hdr.rec=rb.length;{const mb=[];layers.forEach((l,i)=>{if(l.mask)mb.push(i);});if(mb.length)hdr.maskBlocks=mb;}
  let js=JSON.stringify(hdr);if(new TextEncoder().encode(js).length%2)js+=' ';const hb=new TextEncoder().encode(js);const parts=[new TextEncoder().encode('MPNT'),new Uint32Array([hb.length]),hb];
  for(const[t,i]of texList()){const f=readSim(t,i);const h=new Uint16Array(f.length);for(let j=0;j<f.length;j++)h[j]=toHalf(f[j]);parts.push(h);}
  if(rb)parts.push(rb);
@@ -2017,7 +2057,7 @@ async function openProjectBytes(bytes){const raw=new Uint8Array(await new Respon
  if(new TextDecoder().decode(raw.subarray(0,4))!=='MPNT')throw new Error('not a project file');const hl=new DataView(raw.buffer).getUint32(4,true);const hdr=JSON.parse(new TextDecoder().decode(raw.subarray(8,8+hl)));
  const r=newCanvas(hdr.W,hdr.H);if(!r.ok)throw new Error(r.msg);BSP=hdr.bs===1?1:0;setSurface(hdr.surface);let off=8+hl;const N=hdr.W*hdr.H*4;off+=(2-off%2)%2;
  const take=()=>{const h=new Uint16Array(raw.buffer.slice(off,off+N*2));off+=N*2;return h;};
- layers=hdr.layers.map(m=>{const l=newMeta(m.name);Object.assign(l,{vis:m.vis,op:m.op,blend:m.blend in MODES?m.blend:'normal'});if(m.has){l.tex=target(2);ALLT.add(l.tex);upload(l.tex,0,take());upload(l.tex,1,take());}return l;});ai=hdr.ai;
+ layers=hdr.layers.map(m=>{const l=newMeta(m.name);Object.assign(l,{vis:m.vis,op:m.op,blend:m.blend in MODES?m.blend:'normal'});if(m.has){l.tex=target(2);ALLT.add(l.tex);upload(l.tex,0,take());upload(l.tex,1,take());}if(m.kind==='adj'&&m.adj&&ADJ_T[m.adj.t]&&!l.tex){l.kind='adj';l.adj={t:m.adj.t,p:adjNorm(m.adj.t,m.adj.p)};l.blend='normal';}return l;});ai=hdr.ai;
  const wt=[take(),take(),take()],ol=[take(),take(),take()];
  if(Array.isArray(hdr.maskBlocks)){let mo=off+(hdr.rec||0);const n=hdr.W*hdr.H;for(const li of hdr.maskBlocks){const b=raw.subarray(mo,mo+n);mo+=n;if(layers[li]&&b.length===n){layers[li].mask=mkFromBytes(b);layers[li].maskOn=!(hdr.layers[li]&&hdr.layers[li].maskOn===false);}}}
 const nz=h=>{for(let j=0;j<h.length;j++)if(h[j]&0x7fff)return true;return false;};
@@ -2034,6 +2074,7 @@ let initW=1024,initH=768;if(MQ.matches){document.body.classList.add('m');const r
 allocAll(initW,initH);resetDoc();clearAll();setSurface({});fit();uiLayers();recStart();
 // ---- v11 UI: floating toolbars, colour picker, settings panel/drawer (controls keep their v10 ids + handlers) ----
 const ICONS={
+ adj:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
  mask:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="12" cy="12" r="4.3" fill="currentColor" stroke="none"/>',mkbrush:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16.5c1.6-4.5 4.4-1.5 5.6-4.6.9-2.3 2.6-3.7 4.4-4.4"/>',mkov:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 14l5-4 4 3 3-2 5 3.5v3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="currentColor" stroke="none" opacity=".55"/>',mkapply:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/>',
  lock:'<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
  replay:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/><path d="M10.4 9.3v5.4l4.5-2.7z" fill="currentColor" stroke="none"/>',play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',pause:'<path d="M7.5 5h3v14h-3zM13.5 5h3v14h-3z" fill="currentColor" stroke="none"/>',restart:'<path d="M6 5v14"/><path d="M18 5.5v13L9 12z" fill="currentColor" stroke="none"/>',video:'<rect x="3" y="6" width="12.5" height="12" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/>',
@@ -2092,7 +2133,7 @@ function lthTarget(k,w,h,n,f,t){const o=LTH[k];if(o&&o.w===w&&o.h===h)return o;i
 function lthRun(){const t0=performance.now();const[tw,th]=lthSize();if(tw!==LTH.tw||th!==LTH.th){LTH.tw=tw;LTH.th=th;LTH.all=true;for(const c of LTH.cv.values()){c.width=tw;c.height=th;}}
  const ids=LTH.all?layers.map(l=>l.id):[...LTH.dirty];LTH.all=false;LTH.dirty.clear();const jobs=[];
  for(const id of ids){const i=layers.findIndex(l=>l.id===id);if(i<0)continue;const l=layers[i],c=LTH.cv.get(id);if(!c)continue;
-  if(i!==ai&&!l.tex){c.getContext('2d').clearRect(0,0,c.width,c.height);continue;}jobs.push({id,i});}
+  if(isAdj(l)||(i!==ai&&!l.tex)){c.getContext('2d').clearRect(0,0,c.width,c.height);continue;}jobs.push({id,i});}
  if(!jobs.length)return;
  const H16=gl.RGBA16F,HF=gl.HALF_FLOAT,sm=lthTarget('sm',tw,th,2,H16,HF),one=lthTarget('one',tw,th,1,gl.RGBA8,gl.UNSIGNED_BYTE),atl=lthTarget('atl',tw,th*jobs.length,1,gl.RGBA8,gl.UNSIGNED_BYTE);
  const L=litU(),hk=Math.max(2,W/tw),rb=Math.pow(Math.min(hk,8),.3);
@@ -2384,7 +2425,7 @@ window.paintAPI={lthInfo:()=>({tw:LTH.tw,th:LTH.th,pending:!!LTH.pend,dirty:LTH.
  blendModes:()=>Object.keys(MODES),blendSpace:()=>BSP,setBlendSpace:v=>{BSP=v?1:0;belowDirty=true;compFull=true;needRender=true;},/* tests only */editCommit:(op,args)=>editCommit(op,args),
  readLayerPixel(i,x,y){const l=layers[i];if(!l||!l.tex)return null;const o=[];for(const k of [0,1]){const b=new Float32Array(4);gl.bindFramebuffer(gl.FRAMEBUFFER,l.tex.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0+k);gl.readPixels(x,y,1,1,gl.RGBA,gl.FLOAT,b);o.push([...b]);}gl.readBuffer(gl.COLOR_ATTACHMENT0);return o;},
  readComposite(x,y,w,h){const src=composite();const b=new Float32Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,src.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(x,y,w,h,gl.RGBA,gl.FLOAT,b);return Array.from(b);},/* tests only: composited premultiplied colour (linear) */
- layersInfo:()=>layers.map((l,i)=>({id:l.id,name:l.name,vis:l.vis,op:l.op,blend:l.blend,has:!!l.tex,draws:layerDraws(l),active:i===ai})),
+ layersInfo:()=>layers.map((l,i)=>({id:l.id,name:l.name,vis:l.vis,op:l.op,blend:l.blend,has:!!l.tex,draws:layerDraws(l),active:i===ai,kind:l.kind||'paint',adj:l.adj?{t:l.adj.t,p:Object.assign({},l.adj.p)}:null})),
  L:L_,layers:()=>layers.map((l,i)=>({name:l.name,vis:l.vis,op:l.op,blend:l.blend,has:!!l.tex,active:i===ai})),setSurface,newCanvas,exportData,saveProjectBytes,openProjectBytes,fit,render:()=>render(),view,homeView,rotStep,zoom100,clearLayer,clearAllLayers,isHome:()=>isHome(),
 
  stroke(pts,pres=.55,o={}){beginStroke(o);let T=0;for(const q of pts){const pp=q[2]!=null?q[2]:pres;T+=q[3]!=null?q[3]:(o.dt||16);addPoint(q[0],q[1],o.mouse?null:pp,o.tl||{t:(o.tilt!=null?o.tilt:st.btilt)/80,phi:null,pen:false,mouse:!!o.mouse},T);}endStroke();},
@@ -3421,6 +3462,74 @@ Object.assign(window.paintAPI,{maskAdd:k=>L_.maskAdd(k==null?'reveal':k),maskInv
  maskPixel:(x,y,i)=>{const l=layers[i==null?ai:i];if(!l||!l.mask)return null;const b=new Uint8Array(4);gl.bindFramebuffer(gl.FRAMEBUFFER,l.mask.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);return b[0];},
  maskTexCount:()=>MASKALL.size});
 mkUI();
+/* ---- v0.56 adjustment layers (editing-tools plan, stage 5). An adjustment layer (meta.kind 'adj', no texture) changes the colour of everything
+   below it (paper ground included) with one pass in the composite chain (FS.adj: straight colour, gamma-encoded maths like Photoshop, mixed by
+   layer opacity x its mask; relief/gloss copied untouched). Types: Brightness/Contrast, Hue/Saturation (+ colourize), Levels. Re-editable;
+   sliders preview live and record ONE L_.adjSet per release (one undo step). Painting / pixel edits on an adjustment layer are refused with a
+   toast; Merge down applies it to the paint layer below. No adjustment layers (or identity / hidden / 0 %) = no pass: output bit-identical. ---- */
+const ADJ={drag:null,histT:0,histK:''};
+function adjRefuse(what){if(SANDBOX)return;try{toast((what||'This is an adjustment layer.')+' Select a paint layer to paint or edit pixels.',3000);}catch(_){}}
+function adjAfter(){compFull=true;belowDirty=true;needRender=true;try{uiLayers();}catch(_){}}
+const ADJ_L={
+ adjAdd(t,p){if(!ADJ_T[t])return false;if(XF)xfCommit();layerOp(()=>{bakeActive();const n=layers.filter(l=>isAdj(l)&&l.adj.t===t).length+1;
+  const m=Object.assign(newMeta(ADJ_T[t].n+(n>1?' '+n:'')),{kind:'adj',adj:{t,p:adjNorm(t,p)}});layers.splice(ai+1,0,m);ai++;loadActive();},true);adjAfter();return true;},
+ adjSet(p){const l=layers[ai];if(!isAdj(l)||!p)return false;const np=adjNorm(l.adj.t,Object.assign({},l.adj.p,p));if(JSON.stringify(np)===JSON.stringify(l.adj.p))return false;
+  layerOp(()=>{layers[ai]=Object.assign({},layers[ai],{adj:{t:l.adj.t,p:np}});});adjAfter();return true;}};
+for(const k of Object.keys(ADJ_L)){const f=ADJ_L[k];L_[k]=function(...a){recEv('L',k,a);return f.apply(L_,a);};}
+/* live preview while a slider moves (not recorded, no undo); release = adjCommit (one undo step + one recorded event) */
+function adjPreview(p){const l=layers[ai];if(!isAdj(l))return;if(!ADJ.drag||ADJ.drag.id!==l.id)ADJ.drag={id:l.id,orig:l.adj};
+ layers[ai]=Object.assign({},l,{adj:{t:l.adj.t,p:adjNorm(l.adj.t,Object.assign({},l.adj.p,p))}});compFull=true;needRender=true;adjRowSum();adjVals();}
+function adjCommit(p){const l=layers[ai];if(!isAdj(l))return false;const d=ADJ.drag;ADJ.drag=null;const tgt=Object.assign({},l.adj.p,p||{});
+ if(d&&d.id===l.id)layers[ai]=Object.assign({},l,{adj:d.orig});const r=L_.adjSet(tgt);if(!r){compFull=true;needRender=true;try{uiLayers();}catch(_){}}return r;}
+/* no painting / pixel edits on an adjustment layer */
+startDraw=(f=>function(e,evs){if(isAdj(layers[ai])&&!XF&&!ESEL.tool&&!(MK.on&&mkHas())){adjRefuse();return;}return f.apply(this,arguments);})(startDraw);
+xfStart=(f=>function(){if(isAdj(layers[ai])){adjRefuse('Move & transform works on paint layers.');return false;}return f.apply(this,arguments);})(xfStart);
+{const _s=window.paintAPI.stroke;window.paintAPI.stroke=function(){if(isAdj(layers[ai])){adjRefuse();return false;}return _s.apply(this,arguments);};}
+/* ---- UI: "+ Adjustment" (8th button of the Layers tab button row) -> type row; adjustment section under the list when one is selected ---- */
+const ADJ_UI={bc:[['b','Brightness'],['c','Contrast']],hsl:[['h','Hue'],['s','Saturation'],['l','Lightness']],lv:[['ib','Input black'],['g','Gamma (midtones)'],['iw','Input white'],['ob','Output black'],['ow','Output white']]};
+const gToS=g=>Math.round(Math.log10(g)*100)/100,sToG=s=>Math.round(Math.pow(10,s)*100)/100; // Levels gamma slider is logarithmic (0.1 .. 1 .. 9.99)
+function adjFmt(k,v){return k==='g'?(+v).toFixed(2):k==='h'?(v>0?'+':'')+v+'°':(k==='b'||k==='c'||k==='s'||k==='l')?(v>0?'+':'')+v:String(v);}
+function adjSum(a){const p=a.p;if(a.t==='bc')return'B '+adjFmt('b',p.b)+' · C '+adjFmt('c',p.c);if(a.t==='hsl')return(p.col?'Colourize ':'')+'H '+adjFmt('h',p.h)+' · S '+adjFmt('s',p.s)+' · L '+adjFmt('l',p.l);return p.ib+' / '+(+p.g).toFixed(2)+' / '+p.iw+(p.ob||p.ow!==255?' → '+p.ob+'–'+p.ow:'');}
+function adjRowSum(){const l=layers[ai];const r=$('layers').querySelector('.ly[data-i="'+ai+'"] .asum');if(r&&isAdj(l))r.textContent=adjSum(l.adj)+(l.op<1?' · '+Math.round(l.op*100)+'%':'');}
+function adjBuild(t){const b=$('laBody');if(b.dataset.t===t)return;b.dataset.t=t;let h='';
+ if(t==='lv')h+='<canvas id="laHist" width="256" height="44" aria-label="Histogram of the picture below this layer" role="img"></canvas>';
+ for(const[k,n]of ADJ_UI[t]){const r=ADJ_R[k];const mn=k==='g'?-1:r[0],mx=k==='g'?1:r[1],stp=k==='g'?.01:r[2];
+  h+='<div class="lab laL"><span>'+n+'</span><span class="laV" data-v="'+k+'"></span></div><input type="range" class="laS" data-k="'+k+'" min="'+mn+'" max="'+mx+'" step="'+stp+'" aria-label="'+n+'">';}
+ if(t==='hsl')h+='<label class="chk" style="margin-top:8px"><input type="checkbox" id="laCol"> Colourize (tint everything with one hue)</label>';
+ b.innerHTML=h;
+ b.querySelectorAll('.laS').forEach(s=>{const k=s.dataset.k,val=()=>k==='g'?sToG(+s.value):+s.value;
+  s.addEventListener('input',()=>adjPreview({[k]:val()}));s.addEventListener('change',()=>adjCommit({[k]:val()}));
+  s.addEventListener('dblclick',()=>{const l=layers[ai];if(isAdj(l))L_.adjSet({[k]:ADJ_T[l.adj.t].d[k]});});});
+ const cb=$('laCol');if(cb)cb.onchange=()=>L_.adjSet({col:cb.checked?1:0});}
+function adjVals(){const l=layers[ai];if(!isAdj(l))return;const p=l.adj.p,b=$('laBody');
+ b.querySelectorAll('.laS').forEach(s=>{const k=s.dataset.k;if(document.activeElement!==s||!ADJ.drag)s.value=k==='g'?gToS(p.g):p[k];});
+ b.querySelectorAll('.laV').forEach(e=>{e.textContent=adjFmt(e.dataset.v,p[e.dataset.v]);});const cb=$('laCol');if(cb)cb.checked=!!p.col;}
+function adjHist(){const c=$('laHist');if(!c||SANDBOX)return;const l=layers[ai];if(!isAdj(l)||l.adj.t!=='lv')return;
+ composite();const src=belowSrc(),k=Math.max(1,Math.ceil(Math.max(W,H)/512)),w=Math.ceil(W/k),h=Math.ceil(H/k);
+ const t=target(1,w,h,gl.RGBA8,gl.UNSIGNED_BYTE);run(P.adjDown,t,{uC:src.t[0]},{uDS:k});const px=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);delTarget(t);
+ const hs=new Float64Array(256);for(let i=0;i<w*h;i++){const a=px[4*i+3];if(a<128)continue;hs[Math.round(.3*px[4*i]+.59*px[4*i+1]+.11*px[4*i+2])]++;}
+ let mx=0;const sm=new Float64Array(256);for(let i=0;i<256;i++){sm[i]=Math.sqrt(hs[i]);}for(let i=0;i<256;i++)mx=Math.max(mx,sm[i]);ADJ.hist=Array.from(hs);
+ const g=c.getContext('2d');g.clearRect(0,0,256,44);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,0,256,44);g.fillStyle='#b9c4d6';for(let i=0;i<256;i++){const v=mx?sm[i]/mx*42:0;if(v>0)g.fillRect(i,44-v,1,v);}
+ const p=l.adj.p;g.fillStyle='rgba(110,168,255,.9)';for(const x of [p.ib,p.iw])g.fillRect(Math.min(255,x),0,1,44);}
+let adjHT=0;function adjHistSoon(){if(SANDBOX)return;clearTimeout(adjHT);adjHT=setTimeout(()=>{try{adjHist();}catch(e){console.warn('histogram',e);}},60);}
+function adjUI(){try{const l=layers[ai],on=isAdj(l);$('lAdjSec').hidden=!on;document.body.classList.toggle('adjSel',on);
+ {const s=$('lblend');s.disabled=on;s.title=on?'Adjustment layers always use Normal':'';}
+ for(const id of['lmApply','mbApply']){const b=$(id);if(b)b.style.display=on?'none':'';} // a mask on an adjustment layer stays a mask
+ if(on){if(ADJ.drag&&ADJ.drag.id!==l.id)ADJ.drag=null;$('laTitle').textContent=ADJ_T[l.adj.t].n;adjBuild(l.adj.t);adjVals();const r=$('laReset');const id=adjIdent(l.adj);r.classList.toggle('na',id);r.setAttribute('aria-disabled',id?'true':'false');if(l.adj.t==='lv')adjHistSoon();
+  $('lAdjAdd').hidden=true;$('lAdj').setAttribute('aria-expanded','false');}
+ $('layers').querySelectorAll('.ly[data-i]').forEach(d=>{const x=layers[+d.dataset.i];const a=isAdj(x);d.classList.toggle('adj',a);if(!a)return;
+  const bm=d.querySelector('.bm');if(bm)bm.textContent='';const nm=d.querySelector('.nm');if(nm&&!nm.querySelector('.asum')){const sm=document.createElement('span');sm.className='asum';nm.appendChild(sm);}
+  {const sm=d.querySelector('.asum');if(sm)sm.textContent=adjSum(x.adj)+(x.op<1?' · '+Math.round(x.op*100)+'%':'');}const cl=d.querySelector('.lclr');if(cl)cl.remove();
+  const tb=d.querySelector('.lthb');if(tb&&!tb.querySelector('.lfx')){const f=document.createElement('span');f.className='lfx';f.setAttribute('aria-hidden','true');f.innerHTML=ic('adj');tb.appendChild(f);}
+  d.setAttribute('aria-label',x.name+' (adjustment layer'+(x.vis?'':', hidden')+')');});}catch(e){console.warn('adjUI',e);}}
+{const _u=uiLayers;uiLayers=function(){_u();adjUI();};}
+$('lAdj').onclick=()=>{const r=$('lAdjAdd'),o=r.hidden;r.hidden=!o;$('lAdj').setAttribute('aria-expanded',o?'true':'false');if(o){$('lMaskAdd').hidden=true;$('lMask').setAttribute('aria-expanded','false');}};
+$('lMask').addEventListener('click',()=>{if(!$('lMaskAdd').hidden){$('lAdjAdd').hidden=true;$('lAdj').setAttribute('aria-expanded','false');}});
+$('laBC').onclick=()=>L_.adjAdd('bc');$('laHSL').onclick=()=>L_.adjAdd('hsl');$('laLV').onclick=()=>L_.adjAdd('lv');
+$('laReset').onclick=()=>{const l=layers[ai];if(isAdj(l))L_.adjSet(Object.assign({},ADJ_T[l.adj.t].d));};
+Object.assign(window.paintAPI,{adjAdd:(t,p)=>L_.adjAdd(t,p),adjSet:p=>L_.adjSet(p),adjPreview:p=>adjPreview(p),adjCommit:p=>adjCommit(p),adjNorm:(t,p)=>adjNorm(t,p),adjHist:()=>{adjHist();return ADJ.hist||null;},
+ adjInfo:()=>{const l=layers[ai];return{active:isAdj(l)?{t:l.adj.t,p:Object.assign({},l.adj.p),name:l.name,op:l.op,draws:adjDraws(l)}:null,layers:layers.map(x=>isAdj(x)?x.adj.t:null)};}});
+adjUI();
 // ---- v0.31 reference image: a floating window beside the painting (never painted or exported), pick colours from it, kept in this browser (IndexedDB 'refimg') ----
 const RF={src:null,cx:null,w:0,h:0,w0:0,h0:0,s:1,ox:0,oy:0,pick:false,box:null,name:'',blob:null,pts:new Map(),pid:null,pt:null,hex:null,pkGlobal:false,trace:false,trOp:.35,tp:{x:0,y:0,s:1,a:0}};
 const TA={on:false,pts:new Map()};
