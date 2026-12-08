@@ -68,6 +68,15 @@ for(const vp of VPS){cur=vp.name;console.log('== '+vp.name);const ctx=await br.n
   const d=await p.evaluate(()=>{const r=document.getElementById('dlgNew').getBoundingClientRect();return{l:r.left,r:r.right,w:innerWidth,nw:+document.getElementById('nw').value,nh:+document.getElementById('nh').value};});
   check(d.l>=0&&d.r<=d.w,'dialog fits viewport',d);check(d.nw<=2048&&d.nh<=2048,'phone-sensible default size',d);await click(cl);check(!(await isOpen(dlg)),'dialog closes');
   if(await isOpen('#panel'))await click('#dClose');}
+ // v0.57: Layers tab > + Adjustment (7 types) and the Curves editor: visible, inside the viewport, tappable, no overflow; >= 44 px on phones
+ {await p.evaluate(()=>setPanel(true,'lay'));await p.waitForTimeout(350);await click('#lAdj');
+  const R=sels=>p.evaluate(sels=>sels.flatMap(s=>[...document.querySelectorAll(s)]).map(e=>{e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+   return{id:e.id,w:Math.round(r.width),h:Math.round(r.height),in:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,hit:!!h&&(h===e||e.contains(h))};}),sels);
+  const ty=await R(['#lAdjAdd button']);const big=x=>vp.name!=='mobile'||Math.min(x.w,x.h)>=44;
+  check(ty.length===7&&ty.every(x=>x.in&&x.hit&&big(x)),'+ Adjustment menu: 7 types visible, clickable'+(vp.name==='mobile'?', >= 44 px':''),ty);
+  await click('#laCRV');await p.waitForTimeout(250);const ce=await R(['#lcCv','#lcPre','#laReset']);
+  check(ce.length===3&&ce.every(x=>x.in&&x.hit)&&ce.slice(1).every(big)&&ce[0].w>=190&&Math.abs(ce[0].w-ce[0].h)<=1,'Curves editor (square >= 190 px), preset menu and Reset visible, clickable'+(vp.name==='mobile'?', >= 44 px':''),ce);
+  await ovf('Curves editor open');await p.evaluate(()=>{paintAPI.L.del();setPanel(false);});await p.waitForTimeout(350);}
  // stroke paints pixels (flat export before/after a real pointer stroke)
  const flat=()=>p.evaluate(()=>{const c=paintAPI.exportData('flat',false)[0][1];const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=0;const s=[];for(let i=0;i<d.length;i+=64)s.push(d[i]+d[i+1]+d[i+2]);return s;});
  const diff=(a,b)=>a.reduce((n,v,i)=>n+(Math.abs(v-b[i])>30?1:0),0);

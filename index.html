@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Medium — paint v0.56</title>
+<title>Medium — paint v0.57</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-version" content="medium-v0.56">
+<meta name="app-version" content="medium-v0.57">
 <meta name="theme-color" content="#161618">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -115,7 +115,10 @@ body.m:has(#panel.open) #mb.show{display:none} /* phone: the open panel would co
 #lMaskAdd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#lMaskAdd[hidden],#lMaskRow[hidden]{display:none}#lMaskAdd button{padding:6px 4px;font-size:12px;min-height:36px}#lMaskAdd button.na{opacity:.45}
 body.m #lMaskAdd button{min-height:44px}
 /* v0.56 adjustment layers: type row, adjustment section, fx badge on the layer row */
-#lAdjAdd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#lAdjAdd[hidden],#lAdjSec[hidden]{display:none}#lAdjAdd button{padding:6px 4px;font-size:12px;min-height:36px;white-space:normal;line-height:1.15}body.m #lAdjAdd button{min-height:44px}
+#lAdjAdd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+/* v0.57 curves editor */
+#lcCv{display:block;width:100%;max-width:260px;aspect-ratio:1/1;height:auto;margin:4px auto 8px;border-radius:8px;touch-action:none;cursor:crosshair;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px var(--line);outline:none}#lcCv:focus-visible{box-shadow:0 0 0 2px var(--acc)}body.m #lcCv{max-width:max(200px,calc(50vh - 190px))} /* phone: full width, but never taller than the visible part of the sheet */
+.lcRow{display:flex;gap:8px;align-items:center;justify-content:space-between}#lcRd{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lcPre{min-height:30px;max-width:52%;font-size:12px}#lcRd.hov{color:var(--fg,#ddd)}body.m #lcPre{min-height:44px;font-size:14px}#laBody .lcNote{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.35}#lAdjAdd[hidden],#lAdjSec[hidden]{display:none}#lAdjAdd button{padding:6px 4px;font-size:12px;min-height:36px;white-space:normal;line-height:1.15}body.m #lAdjAdd button{min-height:44px}
 #lAdjSec{margin-top:12px;padding:8px 10px 10px;border-radius:10px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line)}#lAdjSec .laH{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}#laTitle{font-size:12.5px;font-weight:600;color:var(--acc)}#laReset{min-height:30px;padding:4px 12px;font-size:12px}#laReset.na{opacity:.45}body.m #laReset{min-height:44px}
 #laBody .laL{margin-top:8px}#laBody input[type=range]{width:100%}#laHist{display:block;width:100%;height:44px;border-radius:6px;margin:2px 0 4px}
 .ly .lfx{display:flex;align-items:center;justify-content:center;width:40px;height:30px;border-radius:5px;background:linear-gradient(135deg,#3a3a42 50%,#d8d8de 50%);box-shadow:0 0 0 1px var(--line);color:var(--acc)}.ly .lfx svg.i{width:20px;height:20px;filter:drop-shadow(0 0 1px #000)}.ly.adj .lth{display:none}.ly.adj .bm{display:none}.ly .asum{display:block;font-size:10.5px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.25}.ly.adj .nm{line-height:1.25}#lmState{color:var(--acc)}
@@ -440,7 +443,7 @@ body.rp.vexp #c{object-fit:contain}
 </div>
 <div id="viewc" role="toolbar" aria-label="Canvas view"><button id="vFit" data-ic="fit" data-tip="Fit to screen (Ctrl+0)" aria-label="Fit to screen"></button><button id="v100" data-tip="Zoom to 100% (Ctrl+1)" aria-label="Zoom to 100%">1:1</button><button id="vOut" data-ic="minus" data-tip="Zoom out (Ctrl+−)" aria-label="Zoom out"></button><button id="zoomv" data-tip="Zoom: click for 100% (Ctrl+1), again to fit (Ctrl+0)" aria-label="Zoom level">100%</button><button id="vIn" data-ic="plus" data-tip="Zoom in (Ctrl++)" aria-label="Zoom in"></button><span class="vsep"></span><button id="vRL" data-ic="rotl" data-tip="Rotate view left 15° (Shift+R)" aria-label="Rotate view left"></button><button id="vRR" data-ic="rotr" data-tip="Rotate view right 15° (R)" aria-label="Rotate view right"></button><button id="rotv" disabled data-tip="Straighten the view (shows current angle)" aria-label="Reset rotation">0°</button><button id="vFH" data-ic="fliph" data-tip="Mirror view left–right (H)" aria-label="Flip view horizontally" aria-pressed="false"></button><button id="vFV" data-ic="flipv" data-tip="Mirror view upside down (Shift+H)" aria-label="Flip view vertically" aria-pressed="false"></button><button id="vSun" data-ic="sun" data-tip="Light &amp; relief (Shift+L)" aria-label="Light and relief" aria-haspopup="dialog" aria-expanded="false" aria-controls="lp"></button><button id="vGrey" data-ic="grey" data-tip="Value check: greyscale view (Shift+V)" aria-label="Greyscale value check" aria-pressed="false"></button><button id="vFlat" data-ic="flat" data-tip="Flat view: hide lighting to judge colour (Shift+F)" aria-label="Flat view" aria-pressed="false"></button><span class="vsep"></span><button id="vClr" data-ic="trash" data-tip="Clear layer… (Shift+Delete)" aria-label="Clear layer" aria-haspopup="dialog"></button></div>
 <!-- top-left: brand + document actions -->
-<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.56</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
+<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.57</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
  <span class="sep dk"></span><button class="ib dk" id="tNew" data-tip="New canvas" aria-label="New canvas" data-ic="file"></button><button class="ib dk" id="tExp" data-tip="Export… (Ctrl+Shift+E)" aria-label="Export image" aria-haspopup="dialog" data-ic="download"></button><button class="ib dk" id="tShare" data-tip="Share… (Ctrl+Shift+S)" aria-label="Share painting" aria-haspopup="dialog" data-ic="share"></button><button class="ib dk" id="tRep" data-tip="Replay &amp; time-lapse video (Y)" aria-label="Replay painting" aria-haspopup="dialog" aria-expanded="false" data-ic="replay"></button><span class="sep dk"></span><button class="ib dk" id="bUndo" data-tip="Undo (Ctrl+Z)" aria-label="Undo" data-ic="undo"></button><button class="ib dk" id="bRedo" data-tip="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-ic="redo"></button><span class="sp dk"></span><span id="docT" class="dk"></span><span class="sp dk"></span><button class="ib dk" id="tRef" data-tip="Reference image" aria-label="Reference image" data-ic="image"></button><button class="ib dk" id="tLay" data-tip="Layers (L)" aria-label="Layers" aria-expanded="false" aria-controls="panel" data-ic="layers"></button><button class="ib dk" id="tHelp" data-tip="Help &amp; shortcuts (?)" aria-label="Help and keyboard shortcuts" aria-haspopup="dialog" data-ic="help"></button><button class="ib dk" id="dSet" data-tip="Settings" aria-label="Settings" data-ic="sliders"></button></div>
 <!-- top-right: tools -->
 <div id="barR" class="fl"><button class="ib" id="dBrush" data-tip="Brush (B)" aria-label="Brush" data-ic="brush"></button><button class="ib" id="dPencil" data-tip="Pencil (G)" aria-label="Pencil" data-ic="pencil"></button><button class="ib" id="dKnife" data-tip="Palette knife (K)" aria-label="Palette knife" data-ic="knife"></button><button class="ib" id="dPick" data-tip="Eyedropper (I or Alt+click)" aria-label="Eyedropper" data-ic="pipette"></button><button class="ib" id="dEdit" data-tip="Select: rectangle, ellipse, lasso (M)" aria-label="Select tools" aria-haspopup="true" aria-expanded="false" data-ic="selrect"></button>
@@ -555,14 +558,14 @@ body.rp.vexp #c{object-fit:contain}
 </div>
 <div id="lBody" role="tabpanel" aria-labelledby="pTabLay" hidden>
  <div id="layers"></div>
- <div class="mini" id="lBtns"><button id="lAdd" title="Add layer" aria-label="Add layer" data-ic="plus"></button><button id="lRen" title="Rename layer (F2)" aria-label="Rename layer" data-ic="pencil"></button><button id="lDel" title="Delete layer" aria-label="Delete layer" data-ic="trash"></button><button id="lUp" title="Move up" aria-label="Move up" data-ic="up"></button><button id="lDown" title="Move down" aria-label="Move down" data-ic="down"></button><button id="lMerge" title="Merge down" aria-label="Merge down" data-ic="merge"></button><button id="lMask" title="Add layer mask" aria-label="Add layer mask" aria-expanded="false" aria-controls="lMaskAdd" data-ic="mask"></button><button id="lAdj" title="Add adjustment layer (brightness/contrast, hue/saturation, levels)" aria-label="Add adjustment layer" aria-expanded="false" aria-controls="lAdjAdd" data-ic="adj"></button></div>
+ <div class="mini" id="lBtns"><button id="lAdd" title="Add layer" aria-label="Add layer" data-ic="plus"></button><button id="lRen" title="Rename layer (F2)" aria-label="Rename layer" data-ic="pencil"></button><button id="lDel" title="Delete layer" aria-label="Delete layer" data-ic="trash"></button><button id="lUp" title="Move up" aria-label="Move up" data-ic="up"></button><button id="lDown" title="Move down" aria-label="Move down" data-ic="down"></button><button id="lMerge" title="Merge down" aria-label="Merge down" data-ic="merge"></button><button id="lMask" title="Add layer mask" aria-label="Add layer mask" aria-expanded="false" aria-controls="lMaskAdd" data-ic="mask"></button><button id="lAdj" title="Add adjustment layer (brightness/contrast, hue/saturation, levels, curves, invert, posterise, threshold)" aria-label="Add adjustment layer" aria-expanded="false" aria-controls="lAdjAdd" data-ic="adj"></button></div>
  <div id="lMaskAdd" role="group" aria-label="Add a layer mask" hidden><button id="lmRev" class="btn" title="Mask that shows the whole layer">Reveal all</button><button id="lmHide" class="btn" title="Mask that hides the whole layer">Hide all</button><button id="lmSel" class="btn" title="Show only the selected area">From selection</button></div>
- <div id="lAdjAdd" role="group" aria-label="Add an adjustment layer" hidden><button id="laBC" class="btn" title="Brightness / Contrast adjustment layer">Brightness / Contrast</button><button id="laHSL" class="btn" title="Hue / Saturation / Lightness adjustment layer">Hue / Saturation</button><button id="laLV" class="btn" title="Levels adjustment layer">Levels</button></div>
+ <div id="lAdjAdd" role="group" aria-label="Add an adjustment layer" hidden><button id="laBC" class="btn" title="Brightness / Contrast adjustment layer">Brightness / Contrast</button><button id="laHSL" class="btn" title="Hue / Saturation / Lightness adjustment layer">Hue / Saturation</button><button id="laLV" class="btn" title="Levels adjustment layer">Levels</button><button id="laCRV" class="btn" title="Curves adjustment layer (drag points on a curve)">Curves</button><button id="laINV" class="btn" title="Invert adjustment layer (negative)">Invert</button><button id="laPOS" class="btn" title="Posterise adjustment layer (fewer colour levels)">Posterise</button><button id="laTHR" class="btn" title="Threshold adjustment layer (black and white)">Threshold</button></div>
  <div id="lAdjSec" role="group" aria-labelledby="laTitle" hidden><div class="laH"><span id="laTitle">Adjustment</span><button id="laReset" class="btn" title="Reset this adjustment">Reset</button></div><div id="laBody"></div></div>
  <div id="lMaskRow" hidden><div class="lab" style="margin-top:12px"><span>Layer mask</span><span id="lmState"></span></div><div class="mini"><button id="lmBrush" title="Mask brush: paint the mask (black hides, white shows)" aria-label="Mask brush" aria-pressed="false" data-ic="mkbrush"></button><button id="lmInv" title="Invert mask" aria-label="Invert mask" data-ic="invert"></button><button id="lmOn" title="Turn the mask off (show the whole layer)" aria-label="Turn the mask off (show the whole layer)" data-ic="eye"></button><button id="lmOv" title="Show the mask as a red overlay" aria-label="Show mask overlay" aria-pressed="false" data-ic="mkov"></button><button id="lmApply" title="Apply mask: bake it into the layer" aria-label="Apply mask" data-ic="mkapply"></button><button id="lmDel" title="Delete mask" aria-label="Delete mask" data-ic="trash"></button></div></div>
  <div class="lab" style="margin-top:14px"><span>Layer opacity</span><span id="lov"></span></div><input id="lop" aria-label="Layer opacity" type="range" min="0" max="1" step="0.01" value="1">
  <div class="lab" style="margin-top:10px"><span>Blend</span></div><select id="lblend" aria-label="Blend mode"></select>
- <div class="hint" style="margin-top:12px">You paint on the highlighted layer. Double-tap or double-click a name to rename it; the bin on that row clears it (you can undo). The mask button adds a layer mask: paint it black to hide parts of the layer, white to show them again. The half-circle button adds an adjustment layer (brightness/contrast, hue/saturation, levels): it changes the colours of everything below it, can be edited any time, and its mask limits where it applies.</div></div>
+ <div class="hint" style="margin-top:12px">You paint on the highlighted layer. Double-tap or double-click a name to rename it; the bin on that row clears it (you can undo). The mask button adds a layer mask: paint it black to hide parts of the layer, white to show them again. The half-circle button adds an adjustment layer (brightness/contrast, hue/saturation, levels, curves, invert, posterise, threshold): it changes the colours of everything below it, can be edited any time, and its mask limits where it applies.</div></div>
 </div>
 <dialog id="dlgNew"><h2>New canvas</h2><div class="sub2">Pick a preset or enter a custom size.</div>
  <select id="preset"><option value="1024x768">1024 × 768</option><option value="1536x1024">1536 × 1024</option><option value="2048x1536">2048 × 1536</option><option value="2048x2048">Square 2048</option><option value="1754x2480">A4 portrait 150 dpi (1754 × 2480)</option><option value="2480x3508">A4 portrait 300 dpi (2480 × 3508)</option><option value="3508x4961">A3 portrait 300 dpi (3508 × 4961)</option><option value="4096x4096">Square 4096</option><option value="custom">Custom…</option></select>
@@ -650,7 +653,7 @@ body.rp.vexp #c{object-fit:contain}
   <li><b>Layer opacity</b> and <b>Blend</b> in the Layers tab apply to the whole current layer. 18 blend modes, grouped like Photoshop: Normal · Darken, Multiply, Colour burn, Linear burn · Lighten, Screen, Colour dodge, Linear dodge (add) · Overlay, Soft light, Hard light · Difference, Exclusion · Hue, Saturation, Colour, Luminosity. New paintings blend like Photoshop (on display colours); paintings saved before v0.51 keep their old look for normal, multiply, screen and overlay. Blend only changes colour: the paint's relief and gloss stay as they are.</li>
   <li><b>Clear layer</b> (the bin at the end of the view bar, the bin on the active layer row in the Layers tab, or Shift+Delete) clears only the current layer.</li>
   <li><b>Layer masks</b> (the mask button): paint a layer's mask black to hide parts of the layer and white to show them again; tap the mask thumbnail on the row to paint it.</li>
-  <li><b>Adjustment layers</b> (the half-circle button): Brightness / Contrast, Hue / Saturation (with Colourize) and Levels. They change the colours of everything below them without touching the paint or its relief, and stay editable: select one and its sliders appear under the layer list (each release is one undo step; double-click a slider to reset it). Opacity, hiding and a mask work as on any layer; <b>Merge down</b> applies one to the paint layer below. You can't paint on an adjustment layer.</li></ul></section>
+  <li><b>Adjustment layers</b> (the half-circle button): Brightness / Contrast, Hue / Saturation (with Colourize), Levels, <b>Curves</b>, Invert, Posterise and Threshold. They change the colours of everything below them without touching the paint or its relief, and stay editable: select one and its sliders appear under the layer list (each release is one undo step; double-click a slider to reset it). <b>Curves</b>: tap or click the curve to add a point (up to 8), drag points, double-tap a point to delete it, arrow keys nudge the selected point; presets in the menu below it. Opacity, hiding and a mask work as on any layer; <b>Merge down</b> applies one to the paint layer below. You can't paint on an adjustment layer.</li></ul></section>
  </div>
  <section class="hSec" id="hsExport"><h3><span data-ic="download"></span>Export</h3><ul>
   <li><b>Export image</b>: <span class="dk">the download button at the top left, <span class="kmod">Ctrl</span>+Shift+E, or </span>Settings › Export &amp; projects. Choose PNG, JPEG or WebP; with paper or transparent; all visible layers or the current one; 1× or 2×.<span class="mo"> Share sends it straight to another app.</span></li>
@@ -1169,14 +1172,18 @@ FS.maskMul=`uniform sampler2D uC,uA,uM;layout(location=0) out vec4 o0;layout(loc
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);float m=texelFetch(uM,p,0).r;o0=texelFetch(uC,p,0)*m;o1=texelFetch(uA,p,0)*m;}`;
 /* v0.56 adjustment pass: straight colour -> gamma-encoded (1/2.2) -> adjust -> mixed by opacity x mask (gamma) -> back to linear, premultiplied.
    Relief / gloss (o1) copied untouched. uT 0 = brightness/contrast, 1 = hue/saturation/lightness (+colourize), 2 = levels. */
-FS.adj=`uniform sampler2D uAC,uAA,uM;uniform float uOp,uMOn,uT;uniform vec4 uP0,uP1;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+FS.adj=`uniform sampler2D uAC,uAA,uM,uLut;uniform float uOp,uMOn,uT;uniform vec4 uP0,uP1;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 vec3 aHsl(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(mx+mn)*.5,d=mx-mn;if(d<1e-6)return vec3(0.,0.,l);float s=l>.5?d/(2.-mx-mn):d/(mx+mn);float h;
  if(mx==c.r)h=(c.g-c.b)/d+(c.g<c.b?6.:0.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;return vec3(h/6.,s,l);}
 float aH2(float p,float q,float t){t=t-floor(t);if(t<1./6.)return p+(q-p)*6.*t;if(t<.5)return q;if(t<2./3.)return p+(q-p)*(2./3.-t)*6.;return p;}
 vec3 aRgb(vec3 h){if(h.y<1e-6)return vec3(h.z);float q=h.z<.5?h.z*(1.+h.y):h.z+h.y-h.z*h.y,p=2.*h.z-q;return vec3(aH2(p,q,h.x+1./3.),aH2(p,q,h.x),aH2(p,q,h.x-1./3.));}
+/* v0.57: uT 3 curves (256-entry LUT, linear between entries), 4 invert, 5 posterise (uP0.x levels of the 8-bit value: floor(round(255g)*n/256)/(n-1), stable on exact 8-bit colours), 6 threshold (uP0.x 1..255 on gamma luma) */
+float aLut(float v){float x=clamp(v,0.,1.)*255.;float i=min(floor(x),254.);int k=int(i);return mix(texelFetch(uLut,ivec2(k,0),0).r,texelFetch(uLut,ivec2(k+1,0),0).r,x-i);}
 vec3 adjF(vec3 g){if(uT<.5){g=pow(g,vec3(uP0.x));g=(g-.5)*uP0.y+.5;}
  else if(uT<1.5){vec3 h=aHsl(g);if(uP0.w>.5){h.x=uP0.x;h.y=uP0.y;}else{h.x=h.x+uP0.x;h.x=h.x-floor(h.x);h.y=clamp(h.y*uP0.y,0.,1.);}g=aRgb(h);g=uP0.z>0.?mix(g,vec3(1),uP0.z):mix(g,vec3(0),-uP0.z);}
- else{g=clamp((g-uP0.x)/max(uP0.y-uP0.x,1e-4),0.,1.);g=pow(g,vec3(uP0.z));g=uP0.w+g*(uP1.x-uP0.w);}
+ else if(uT<2.5){g=clamp((g-uP0.x)/max(uP0.y-uP0.x,1e-4),0.,1.);g=pow(g,vec3(uP0.z));g=uP0.w+g*(uP1.x-uP0.w);}
+ else if(uT<3.5)g=vec3(aLut(g.r),aLut(g.g),aLut(g.b));else if(uT<4.5)g=1.-g;else if(uT<5.5)g=min(floor(floor(g*255.+.5)*uP0.x/256.),vec3(uP0.x-1.))/(uP0.x-1.);
+ else g=vec3(dot(g,vec3(.299,.587,.114))*255.>=uP0.x-.5?1.:0.);
  return clamp(g,0.,1.);}
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec4 C=texelFetch(uAC,p,0);o1=texelFetch(uAA,p,0);float op=uOp;if(uMOn>.5)op*=texelFetch(uM,p,0).r;
  if(C.a<=1e-5||op<=0.){o0=C;return;}vec3 g=pow(clamp(C.rgb/C.a,0.,1.),vec3(1./2.2));g=mix(g,adjF(g),op);o0=vec4(pow(g,vec3(2.2))*C.a,C.a);}`;
@@ -1302,7 +1309,7 @@ function run(pr,dst,txs,uni,rect,vo){gl.useProgram(pr.p);gl.bindFramebuffer(gl.F
  let unit=0;if(pr.u.tx)gl.uniform2f(pr.u.tx,1/w,1/h);if(pr.u.uQ)gl.uniform1f(pr.u.uQ,SIMIF===gl.RGBA16F?1:0);if(pr.u.uStep)gl.uniform1f(pr.u.uStep,stepN%16777216);
  for(const k in txs){if(!pr.u[k])continue;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,txs[k]);gl.uniform1i(pr.u[k],unit++);}
  if(pr.u.uSel){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,SEL?SEL.t[0]:SELDUM);gl.uniform1i(pr.u.uSel,unit++);gl.uniform1f(pr.u.uSelOn,SEL?1:0);}
- if(pr.u.uMOn){const m=uni&&uni.__m;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,m||SELDUM);gl.uniform1i(pr.u.uM,unit++);gl.uniform1f(pr.u.uMOn,m?1:0);}if(pr.u.uMVOn){gl.uniform1f(pr.u.uMVOn,0);if(!(txs&&txs.uMV)){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,SELDUM);gl.uniform1i(pr.u.uMV,unit++);}} // v0.55 layer mask / mask overlay
+ if(pr.u.uMOn){const m=uni&&uni.__m;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,m||SELDUM);gl.uniform1i(pr.u.uM,unit++);gl.uniform1f(pr.u.uMOn,m?1:0);}if(pr.u.uLut){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,(uni&&uni.__lut)||SELDUM);gl.uniform1i(pr.u.uLut,unit++);} /* v0.57 curves LUT */if(pr.u.uMVOn){gl.uniform1f(pr.u.uMVOn,0);if(!(txs&&txs.uMV)){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,SELDUM);gl.uniform1i(pr.u.uMV,unit++);}} // v0.55 layer mask / mask overlay
  for(const k in uni){const l=pr.u[k];if(!l)continue;const v=uni[k];if(v instanceof Float32Array)gl.uniform4fv(l,v);else if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===2)gl.uniform2fv(l,v);else if(v.length===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v);}
  gl.drawArrays(gl.TRIANGLES,0,3);if(rect)gl.disable(gl.SCISSOR_TEST);}
 function clr(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.viewport(0,0,t.w,t.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
@@ -1401,16 +1408,39 @@ function blendU(l,op){return{uOp:op,uMode:MODES[l.blend]||0,uBS:BSP,__m:l.mask&&
 function layerDraws(l){return!!(l&&l.vis&&(l.tex||adjDraws(l)));} // does this layer contribute pixels to the composite (v0.56: or an adjustment pass)
 /* v0.56 adjustment layers: meta.kind 'adj' (no texture) + adj {t: 'bc'|'hsl'|'lv', p: params}. One colour-only pass (FS.adj) in the composite chain.
    Identity params, hidden or 0 % opacity = no pass at all, so the output is bit-identical to having no adjustment layer. */
-const ADJ_T={bc:{n:'Brightness/Contrast',d:{b:0,c:0}},hsl:{n:'Hue/Saturation',d:{h:0,s:0,l:0,col:0}},lv:{n:'Levels',d:{ib:0,g:1,iw:255,ob:0,ow:255}}};
-const ADJ_R={b:[-100,100,1],c:[-100,100,1],h:[-180,180,1],s:[-100,100,1],l:[-100,100,1],col:[0,1,1],ib:[0,253,1],g:[.1,9.99,.01],iw:[2,255,1],ob:[0,255,1],ow:[0,255,1]};
+const ADJ_T={bc:{n:'Brightness/Contrast',d:{b:0,c:0}},hsl:{n:'Hue/Saturation',d:{h:0,s:0,l:0,col:0}},lv:{n:'Levels',d:{ib:0,g:1,iw:255,ob:0,ow:255}},
+ curves:{n:'Curves',d:{pts:[[0,0],[255,255]]}},inv:{n:'Invert',d:{}},post:{n:'Posterise',d:{n:4}},thr:{n:'Threshold',d:{v:128}}}; // v0.57: curves, invert, posterise, threshold
+const ADJ_R={b:[-100,100,1],c:[-100,100,1],h:[-180,180,1],s:[-100,100,1],l:[-100,100,1],col:[0,1,1],ib:[0,253,1],g:[.1,9.99,.01],iw:[2,255,1],ob:[0,255,1],ow:[0,255,1],n:[2,255,1],v:[1,255,1]};
 function isAdj(l){return!!(l&&l.kind==='adj');}
-function adjNorm(t,p){const d=ADJ_T[t].d,o={};for(const k in d){const r=ADJ_R[k];let v=p&&p[k]!=null?+p[k]:d[k];if(!isFinite(v))v=d[k];v=Math.min(r[1],Math.max(r[0],Math.round(v/r[2])*r[2]));o[k]=+v.toFixed(2);}
+function adjNorm(t,p){if(t==='curves')return{pts:curvNorm(p&&p.pts)};const d=ADJ_T[t].d,o={};for(const k in d){const r=ADJ_R[k];let v=p&&p[k]!=null?+p[k]:d[k];if(!isFinite(v))v=d[k];v=Math.min(r[1],Math.max(r[0],Math.round(v/r[2])*r[2]));o[k]=+v.toFixed(2);}
  if(t==='lv'&&o.iw<o.ib+2)o.iw=Math.min(255,o.ib+2);return o;}
-function adjIdent(a){const d=ADJ_T[a.t].d;for(const k in d)if(a.p[k]!==d[k])return false;return true;}
+function adjIdent(a){if(a.t==='curves')return curvIdent(a.p.pts);if(a.t==='inv'||a.t==='post'||a.t==='thr')return false;const d=ADJ_T[a.t].d;for(const k in d)if(a.p[k]!==d[k])return false;return true;}
 function adjDraws(l){return!!(isAdj(l)&&l.vis&&l.op>0&&!adjIdent(l.adj));}
 function adjUni(a){const p=a.p;if(a.t==='bc')return{uT:0,uP0:[Math.pow(2,-p.b/70),Math.pow(4,p.c/100),0,0],uP1:[0,0,0,0]};
  if(a.t==='hsl'){const h=p.h/360;return p.col?{uT:1,uP0:[h-Math.floor(h),p.s>=0?.25+.75*p.s/100:.25*(1+p.s/100),p.l/100,1],uP1:[0,0,0,0]}:{uT:1,uP0:[h,1+p.s/100,p.l/100,0],uP1:[0,0,0,0]};}
+ if(a.t==='curves')return{uT:3,uP0:[0,0,0,0],uP1:[0,0,0,0],__lut:curvTex(p.pts)};if(a.t==='inv')return{uT:4,uP0:[0,0,0,0],uP1:[0,0,0,0]};
+ if(a.t==='post')return{uT:5,uP0:[p.n,0,0,0],uP1:[0,0,0,0]};if(a.t==='thr')return{uT:6,uP0:[p.v,0,0,0],uP1:[0,0,0,0]};
  return{uT:2,uP0:[p.ib/255,p.iw/255,1/p.g,p.ob/255],uP1:[p.ow/255,0,0,0]};}
+/* v0.57 curves: points [[x,y]..] (0..255, 2..8 points, sorted, unique x) -> monotone cubic (Fritsch-Carlson: no overshoot, flat outside the
+   end points) -> 256-entry LUT (0..1, gamma space like the other adjustments) -> 256x1 R16F texture (texelFetch, works without float filtering). */
+const CRV_ID=[[0,0],[255,255]];
+function curvNorm(pts){const c=v=>Math.min(255,Math.max(0,Math.round(+v)));
+ const a=(Array.isArray(pts)?pts:[]).filter(q=>Array.isArray(q)&&q.length>=2&&isFinite(+q[0])&&isFinite(+q[1])).map(q=>[c(q[0]),c(q[1])]).sort((p,q)=>p[0]-q[0]);
+ const o=[];for(const q of a){if(o.length&&o[o.length-1][0]===q[0])o[o.length-1]=q;else o.push(q);}
+ while(o.length>8)o.splice(o.length-2,1);return o.length<2?CRV_ID.map(q=>q.slice()):o;}
+function curvIdent(p){return p.length===2&&p[0][0]===0&&p[0][1]===0&&p[1][0]===255&&p[1][1]===255;}
+function curvLut(pts){const n=pts.length,x=pts.map(q=>q[0]),y=pts.map(q=>q[1]),L=new Float32Array(256),d=[],m=new Array(n).fill(0);
+ for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(x[i+1]-x[i]));
+ if(n===2){m[0]=m[1]=d[0];}else{m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=0;m[i+1]=0;continue;}const a=m[i]/d[i],b=m[i+1]/d[i],s=a*a+b*b;if(s>9){const t=3/Math.sqrt(s);m[i]=t*a*d[i];m[i+1]=t*b*d[i];}}}
+ for(let v=0,i=0;v<256;v++){let o;if(v<=x[0])o=y[0];else if(v>=x[n-1])o=y[n-1];else{while(v>x[i+1])i++;const h=x[i+1]-x[i],t=(v-x[i])/h,t2=t*t,t3=t2*t;
+   o=(2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*h*m[i]+(3*t2-2*t3)*y[i+1]+(t3-t2)*h*m[i+1];}L[v]=Math.min(1,Math.max(0,o/255));}
+ return L;}
+const CRV_TX=new Map(); // LUT textures by point list (small LRU; a drag makes a new one per frame, old ones are deleted)
+function curvTex(pts){const k=JSON.stringify(pts);let t=CRV_TX.get(k);if(t){CRV_TX.delete(k);CRV_TX.set(k,t);return t;}
+ t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,256,1,0,gl.RED,gl.FLOAT,curvLut(pts));
+ CRV_TX.set(k,t);while(CRV_TX.size>16){const e=CRV_TX.entries().next().value;gl.deleteTexture(e[1]);CRV_TX.delete(e[0]);}return t;}
 function adjU(l){return Object.assign({uOp:l.op,__m:l.mask&&l.maskOn!==false?l.mask.t[0]:null},adjUni(l.adj));}
 const surface={type:0,scale:1,ground:'#f7f1e4',show:true};
 const PR=[.35,.12,.7,.6,.45,.04];
@@ -2057,7 +2087,7 @@ async function openProjectBytes(bytes){const raw=new Uint8Array(await new Respon
  if(new TextDecoder().decode(raw.subarray(0,4))!=='MPNT')throw new Error('not a project file');const hl=new DataView(raw.buffer).getUint32(4,true);const hdr=JSON.parse(new TextDecoder().decode(raw.subarray(8,8+hl)));
  const r=newCanvas(hdr.W,hdr.H);if(!r.ok)throw new Error(r.msg);BSP=hdr.bs===1?1:0;setSurface(hdr.surface);let off=8+hl;const N=hdr.W*hdr.H*4;off+=(2-off%2)%2;
  const take=()=>{const h=new Uint16Array(raw.buffer.slice(off,off+N*2));off+=N*2;return h;};
- layers=hdr.layers.map(m=>{const l=newMeta(m.name);Object.assign(l,{vis:m.vis,op:m.op,blend:m.blend in MODES?m.blend:'normal'});if(m.has){l.tex=target(2);ALLT.add(l.tex);upload(l.tex,0,take());upload(l.tex,1,take());}if(m.kind==='adj'&&m.adj&&ADJ_T[m.adj.t]&&!l.tex){l.kind='adj';l.adj={t:m.adj.t,p:adjNorm(m.adj.t,m.adj.p)};l.blend='normal';}return l;});ai=hdr.ai;
+ layers=hdr.layers.map(m=>{const l=newMeta(m.name);Object.assign(l,{vis:m.vis,op:m.op,blend:m.blend in MODES?m.blend:'normal'});if(m.has){l.tex=target(2);ALLT.add(l.tex);upload(l.tex,0,take());upload(l.tex,1,take());}if(m.kind==='adj'&&m.adj&&ADJ_T[m.adj.t]&&!l.tex){l.kind='adj';l.adj={t:m.adj.t,p:adjNorm(m.adj.t,m.adj.p||m.adj)};l.blend='normal';}return l;});ai=hdr.ai;
  const wt=[take(),take(),take()],ol=[take(),take(),take()];
  if(Array.isArray(hdr.maskBlocks)){let mo=off+(hdr.rec||0);const n=hdr.W*hdr.H;for(const li of hdr.maskBlocks){const b=raw.subarray(mo,mo+n);mo+=n;if(layers[li]&&b.length===n){layers[li].mask=mkFromBytes(b);layers[li].maskOn=!(hdr.layers[li]&&hdr.layers[li].maskOn===false);}}}
 const nz=h=>{for(let j=0;j<h.length;j++)if(h[j]&0x7fff)return true;return false;};
@@ -3486,12 +3516,13 @@ startDraw=(f=>function(e,evs){if(isAdj(layers[ai])&&!XF&&!ESEL.tool&&!(MK.on&&mk
 xfStart=(f=>function(){if(isAdj(layers[ai])){adjRefuse('Move & transform works on paint layers.');return false;}return f.apply(this,arguments);})(xfStart);
 {const _s=window.paintAPI.stroke;window.paintAPI.stroke=function(){if(isAdj(layers[ai])){adjRefuse();return false;}return _s.apply(this,arguments);};}
 /* ---- UI: "+ Adjustment" (8th button of the Layers tab button row) -> type row; adjustment section under the list when one is selected ---- */
-const ADJ_UI={bc:[['b','Brightness'],['c','Contrast']],hsl:[['h','Hue'],['s','Saturation'],['l','Lightness']],lv:[['ib','Input black'],['g','Gamma (midtones)'],['iw','Input white'],['ob','Output black'],['ow','Output white']]};
+const ADJ_UI={curves:[],inv:[],post:[['n','Levels per channel']],thr:[['v','Threshold level']],bc:[['b','Brightness'],['c','Contrast']],hsl:[['h','Hue'],['s','Saturation'],['l','Lightness']],lv:[['ib','Input black'],['g','Gamma (midtones)'],['iw','Input white'],['ob','Output black'],['ow','Output white']]};
 const gToS=g=>Math.round(Math.log10(g)*100)/100,sToG=s=>Math.round(Math.pow(10,s)*100)/100; // Levels gamma slider is logarithmic (0.1 .. 1 .. 9.99)
 function adjFmt(k,v){return k==='g'?(+v).toFixed(2):k==='h'?(v>0?'+':'')+v+'°':(k==='b'||k==='c'||k==='s'||k==='l')?(v>0?'+':'')+v:String(v);}
-function adjSum(a){const p=a.p;if(a.t==='bc')return'B '+adjFmt('b',p.b)+' · C '+adjFmt('c',p.c);if(a.t==='hsl')return(p.col?'Colourize ':'')+'H '+adjFmt('h',p.h)+' · S '+adjFmt('s',p.s)+' · L '+adjFmt('l',p.l);return p.ib+' / '+(+p.g).toFixed(2)+' / '+p.iw+(p.ob||p.ow!==255?' → '+p.ob+'–'+p.ow:'');}
+function adjSum(a){const p=a.p;if(a.t==='curves')return curvSum(p.pts);if(a.t==='inv')return'Inverts the colours below';if(a.t==='post')return p.n+' levels per channel';if(a.t==='thr')return'Black / white at '+p.v;if(a.t==='bc')return'B '+adjFmt('b',p.b)+' · C '+adjFmt('c',p.c);if(a.t==='hsl')return(p.col?'Colourize ':'')+'H '+adjFmt('h',p.h)+' · S '+adjFmt('s',p.s)+' · L '+adjFmt('l',p.l);return p.ib+' / '+(+p.g).toFixed(2)+' / '+p.iw+(p.ob||p.ow!==255?' → '+p.ob+'–'+p.ow:'');}
 function adjRowSum(){const l=layers[ai];const r=$('layers').querySelector('.ly[data-i="'+ai+'"] .asum');if(r&&isAdj(l))r.textContent=adjSum(l.adj)+(l.op<1?' · '+Math.round(l.op*100)+'%':'');}
 function adjBuild(t){const b=$('laBody');if(b.dataset.t===t)return;b.dataset.t=t;let h='';
+ if(t==='curves')h+=curvHTML();if(t==='inv')h+='<div class="lcNote">Turns the picture below into its negative. No settings: use opacity or a mask to soften or limit it.</div>';if(t==='thr')h+='<div class="lcNote">Lighter than the level turns white, darker turns black.</div>';
  if(t==='lv')h+='<canvas id="laHist" width="256" height="44" aria-label="Histogram of the picture below this layer" role="img"></canvas>';
  for(const[k,n]of ADJ_UI[t]){const r=ADJ_R[k];const mn=k==='g'?-1:r[0],mx=k==='g'?1:r[1],stp=k==='g'?.01:r[2];
   h+='<div class="lab laL"><span>'+n+'</span><span class="laV" data-v="'+k+'"></span></div><input type="range" class="laS" data-k="'+k+'" min="'+mn+'" max="'+mx+'" step="'+stp+'" aria-label="'+n+'">';}
@@ -3500,22 +3531,22 @@ function adjBuild(t){const b=$('laBody');if(b.dataset.t===t)return;b.dataset.t=t
  b.querySelectorAll('.laS').forEach(s=>{const k=s.dataset.k,val=()=>k==='g'?sToG(+s.value):+s.value;
   s.addEventListener('input',()=>adjPreview({[k]:val()}));s.addEventListener('change',()=>adjCommit({[k]:val()}));
   s.addEventListener('dblclick',()=>{const l=layers[ai];if(isAdj(l))L_.adjSet({[k]:ADJ_T[l.adj.t].d[k]});});});
- const cb=$('laCol');if(cb)cb.onchange=()=>L_.adjSet({col:cb.checked?1:0});}
+ const cb=$('laCol');if(cb)cb.onchange=()=>L_.adjSet({col:cb.checked?1:0});if(t==='curves')curvBind();}
 function adjVals(){const l=layers[ai];if(!isAdj(l))return;const p=l.adj.p,b=$('laBody');
  b.querySelectorAll('.laS').forEach(s=>{const k=s.dataset.k;if(document.activeElement!==s||!ADJ.drag)s.value=k==='g'?gToS(p.g):p[k];});
- b.querySelectorAll('.laV').forEach(e=>{e.textContent=adjFmt(e.dataset.v,p[e.dataset.v]);});const cb=$('laCol');if(cb)cb.checked=!!p.col;}
-function adjHist(){const c=$('laHist');if(!c||SANDBOX)return;const l=layers[ai];if(!isAdj(l)||l.adj.t!=='lv')return;
+ b.querySelectorAll('.laV').forEach(e=>{e.textContent=adjFmt(e.dataset.v,p[e.dataset.v]);});const cb=$('laCol');if(cb)cb.checked=!!p.col;if(l.adj.t==='curves')curvDraw();}
+function adjHist(){const c=$('laHist');const l=layers[ai];if(SANDBOX||!isAdj(l)||!(l.adj.t==='lv'&&c||l.adj.t==='curves'&&$('lcCv')))return; // v0.57: curves draws it behind the curve
  composite();const src=belowSrc(),k=Math.max(1,Math.ceil(Math.max(W,H)/512)),w=Math.ceil(W/k),h=Math.ceil(H/k);
  const t=target(1,w,h,gl.RGBA8,gl.UNSIGNED_BYTE);run(P.adjDown,t,{uC:src.t[0]},{uDS:k});const px=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);delTarget(t);
  const hs=new Float64Array(256);for(let i=0;i<w*h;i++){const a=px[4*i+3];if(a<128)continue;hs[Math.round(.3*px[4*i]+.59*px[4*i+1]+.11*px[4*i+2])]++;}
- let mx=0;const sm=new Float64Array(256);for(let i=0;i<256;i++){sm[i]=Math.sqrt(hs[i]);}for(let i=0;i<256;i++)mx=Math.max(mx,sm[i]);ADJ.hist=Array.from(hs);
+ let mx=0;const sm=new Float64Array(256);for(let i=0;i<256;i++){sm[i]=Math.sqrt(hs[i]);}for(let i=0;i<256;i++)mx=Math.max(mx,sm[i]);ADJ.hist=Array.from(hs);if(l.adj.t==='curves'){CRV.hist=sm;CRV.histMx=mx;curvDraw();return;}
  const g=c.getContext('2d');g.clearRect(0,0,256,44);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,0,256,44);g.fillStyle='#b9c4d6';for(let i=0;i<256;i++){const v=mx?sm[i]/mx*42:0;if(v>0)g.fillRect(i,44-v,1,v);}
  const p=l.adj.p;g.fillStyle='rgba(110,168,255,.9)';for(const x of [p.ib,p.iw])g.fillRect(Math.min(255,x),0,1,44);}
 let adjHT=0;function adjHistSoon(){if(SANDBOX)return;clearTimeout(adjHT);adjHT=setTimeout(()=>{try{adjHist();}catch(e){console.warn('histogram',e);}},60);}
 function adjUI(){try{const l=layers[ai],on=isAdj(l);$('lAdjSec').hidden=!on;document.body.classList.toggle('adjSel',on);
  {const s=$('lblend');s.disabled=on;s.title=on?'Adjustment layers always use Normal':'';}
  for(const id of['lmApply','mbApply']){const b=$(id);if(b)b.style.display=on?'none':'';} // a mask on an adjustment layer stays a mask
- if(on){if(ADJ.drag&&ADJ.drag.id!==l.id)ADJ.drag=null;$('laTitle').textContent=ADJ_T[l.adj.t].n;adjBuild(l.adj.t);adjVals();const r=$('laReset');const id=adjIdent(l.adj);r.classList.toggle('na',id);r.setAttribute('aria-disabled',id?'true':'false');if(l.adj.t==='lv')adjHistSoon();
+ if(on){if(ADJ.drag&&ADJ.drag.id!==l.id)ADJ.drag=null;$('laTitle').textContent=ADJ_T[l.adj.t].n;adjBuild(l.adj.t);adjVals();const r=$('laReset');const id=adjIdent(l.adj);r.classList.toggle('na',id);r.setAttribute('aria-disabled',id?'true':'false');if(l.adj.t==='lv'||l.adj.t==='curves')adjHistSoon();curvUI(l);
   $('lAdjAdd').hidden=true;$('lAdj').setAttribute('aria-expanded','false');}
  $('layers').querySelectorAll('.ly[data-i]').forEach(d=>{const x=layers[+d.dataset.i];const a=isAdj(x);d.classList.toggle('adj',a);if(!a)return;
   const bm=d.querySelector('.bm');if(bm)bm.textContent='';const nm=d.querySelector('.nm');if(nm&&!nm.querySelector('.asum')){const sm=document.createElement('span');sm.className='asum';nm.appendChild(sm);}
@@ -3525,10 +3556,65 @@ function adjUI(){try{const l=layers[ai],on=isAdj(l);$('lAdjSec').hidden=!on;docu
 {const _u=uiLayers;uiLayers=function(){_u();adjUI();};}
 $('lAdj').onclick=()=>{const r=$('lAdjAdd'),o=r.hidden;r.hidden=!o;$('lAdj').setAttribute('aria-expanded',o?'true':'false');if(o){$('lMaskAdd').hidden=true;$('lMask').setAttribute('aria-expanded','false');}};
 $('lMask').addEventListener('click',()=>{if(!$('lMaskAdd').hidden){$('lAdjAdd').hidden=true;$('lAdj').setAttribute('aria-expanded','false');}});
-$('laBC').onclick=()=>L_.adjAdd('bc');$('laHSL').onclick=()=>L_.adjAdd('hsl');$('laLV').onclick=()=>L_.adjAdd('lv');
+$('laBC').onclick=()=>L_.adjAdd('bc');$('laCRV').onclick=()=>L_.adjAdd('curves');$('laINV').onclick=()=>L_.adjAdd('inv');$('laPOS').onclick=()=>L_.adjAdd('post');$('laTHR').onclick=()=>L_.adjAdd('thr');$('laHSL').onclick=()=>L_.adjAdd('hsl');$('laLV').onclick=()=>L_.adjAdd('lv');
 $('laReset').onclick=()=>{const l=layers[ai];if(isAdj(l))L_.adjSet(Object.assign({},ADJ_T[l.adj.t].d));};
 Object.assign(window.paintAPI,{adjAdd:(t,p)=>L_.adjAdd(t,p),adjSet:p=>L_.adjSet(p),adjPreview:p=>adjPreview(p),adjCommit:p=>adjCommit(p),adjNorm:(t,p)=>adjNorm(t,p),adjHist:()=>{adjHist();return ADJ.hist||null;},
  adjInfo:()=>{const l=layers[ai];return{active:isAdj(l)?{t:l.adj.t,p:Object.assign({},l.adj.p),name:l.name,op:l.op,draws:adjDraws(l)}:null,layers:layers.map(x=>isAdj(x)?x.adj.t:null)};}});
+/* ---- v0.57 curves editor (editing-tools plan, stage 6). A square canvas in the adjustment section: histogram of the picture below, grid,
+   identity diagonal, the monotone curve and its points. Tap/click empty space = add a point (max 8) and drag it; drag a point = live preview
+   (one adjPreview per frame), release = one undo step + one recorded L_.adjSet; double-tap a point = delete it (min 2); arrow keys nudge the
+   selected point (Shift = 10), Delete removes it; presets menu; readout In/Out. Hit radius 22 CSS px = 44 px targets on phones. ---- */
+const CRV={drag:null,sel:-1,lid:null,raf:0,pend:null,tap:{i:-1,t:0},hov:null,hist:null,histMx:0};
+const CRV_PAD=11,CRV_HIT=22;
+const CRV_PRE={cp:['Contrast +',[[0,0],[64,48],[192,208],[255,255]]],cm:['Contrast −',[[0,0],[64,80],[192,176],[255,255]]],li:['Lighten',[[0,0],[128,160],[255,255]]],
+ dk:['Darken',[[0,0],[128,96],[255,255]]],inv:['Invert',[[0,255],[255,0]]]};
+function curvSum(pts){if(curvIdent(pts))return'Straight (no change)';const k=JSON.stringify(pts);for(const v of Object.values(CRV_PRE))if(JSON.stringify(v[1])===k)return v[0];return pts.length+' points';}
+function curvHTML(){let o='<option value="">Preset…</option>';for(const[k,v]of Object.entries(CRV_PRE))o+='<option value="'+k+'">'+v[0]+'</option>';
+ return'<canvas id="lcCv" width="240" height="240" tabindex="0" role="img" aria-label="Curve editor. Tap or click to add a point (up to 8), drag points, double-tap a point to delete it, arrow keys move the selected point."></canvas>'+
+  '<div class="lcRow"><span id="lcRd" aria-live="polite">Tap to add a point</span><select id="lcPre" aria-label="Curve preset" title="Curve presets">'+o+'</select></div>';}
+function curvPts(){const l=layers[ai];return isAdj(l)&&l.adj.t==='curves'?l.adj.p.pts:null;}
+function curvGeo(){const c=$('lcCv');if(!c)return null;const r=c.getBoundingClientRect();if(!r.width)return null;const w=r.width,s=(w-2*CRV_PAD)/255;return{c,r,w,s,X:v=>CRV_PAD+v*s,Y:v=>w-CRV_PAD-v*s};}
+function curvRead(q,hov){const e=$('lcRd');if(!e)return;const t=q?'In '+q[0]+' → Out '+q[1]:'Tap to add a point';const ch=e.textContent!==t;e.textContent=t;e.classList.toggle('hov',!!hov);CRV.rdOn=!!q;if(ch&&!CRV.inDraw)requestAnimationFrame(curvDraw);}
+function curvDraw(){const G=curvGeo(),pts=curvPts();if(!G||!pts)return;const{c,w,s,X,Y}=G,dpr=Math.min(3,devicePixelRatio||1),S=Math.round(w*dpr);if(c.width!==S){c.width=S;c.height=S;}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,w);const in0=CRV_PAD,in1=w-CRV_PAD;
+ if(CRV.hist&&CRV.histMx){g.fillStyle='rgba(185,196,214,.17)';for(let i=0;i<256;i++){const v=CRV.hist[i]/CRV.histMx*(in1-in0);if(v>0)g.fillRect(X(i),in1-v,Math.max(1,s),v);}}
+ g.strokeStyle='rgba(255,255,255,.09)';g.lineWidth=1;g.beginPath();for(let k=0;k<=4;k++){const q=in0+k*(in1-in0)/4;g.moveTo(q,in0);g.lineTo(q,in1);g.moveTo(in0,q);g.lineTo(in1,q);}g.stroke();
+ g.strokeStyle='rgba(255,255,255,.22)';g.setLineDash([4,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(255),Y(255));g.stroke();g.setLineDash([]);
+ const L=curvLut(pts);g.strokeStyle='#e8ecf3';g.lineWidth=2;g.beginPath();for(let i=0;i<256;i++){const y=Y(L[i]*255);if(i)g.lineTo(X(i),y);else g.moveTo(X(i),y);}g.stroke();
+ pts.forEach((q,i)=>{const on=i===CRV.sel;g.beginPath();g.arc(X(q[0]),Y(q[1]),on?7:5.5,0,Math.PI*2);g.fillStyle=on?'#6ea8ff':'#1c1d22';g.fill();g.lineWidth=2;g.strokeStyle=on?'#ffffff':'#e8ecf3';g.stroke();});
+ CRV.inDraw=true;if(!CRV.drag&&!CRV.hov)curvRead(CRV.sel>=0?pts[CRV.sel]:null);CRV.inDraw=false;
+ const rd=$('lcRd');if(rd&&CRV.rdOn){g.font='600 12px system-ui,sans-serif';const t=rd.textContent,tw=g.measureText(t).width;g.fillStyle='rgba(16,17,20,.78)';g.fillRect(in0+2,in0+2,tw+12,20);g.fillStyle='#e8ecf3';g.textBaseline='middle';g.fillText(t,in0+8,in0+12.5);}} // readout also inside the editor (stays visible under a finger / on a short phone sheet)
+function curvAt(e){const G=curvGeo();const x=(e.clientX-G.r.left-CRV_PAD)/G.s,y=(G.w-(e.clientY-G.r.top)-CRV_PAD)/G.s;return{x,y,s:G.s};}
+function curvHit(pts,x,y,s){let b=-1,bd=1e9;pts.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=i;}});return bd*s<=CRV_HIT?b:-1;}
+function curvSet(pts,sel){CRV.sel=sel;L_.adjSet({pts});curvDraw();}
+function curvMove(pts,i,x,y){const n=pts.length,lo=i>0?pts[i-1][0]+1:0,hi=i<n-1?pts[i+1][0]-1:255;pts[i]=[Math.min(hi,Math.max(lo,Math.round(x))),Math.min(255,Math.max(0,Math.round(y)))];}
+function curvBind(){const c=$('lcCv');if(!c)return;try{new ResizeObserver(()=>{if(!CRV.drag)curvDraw();}).observe(c);}catch(_){}
+ c.addEventListener('pointerdown',e=>{if(e.button>0)return;const p0=curvPts();if(!p0)return;e.preventDefault();try{c.focus({preventScroll:true});}catch(_){}
+  const{x,y,s}=curvAt(e),pts=p0.map(q=>q.slice()),now=performance.now();let i=curvHit(pts,x,y,s),added=false;const off=i>=0?[pts[i][0]-x,pts[i][1]-y]:[0,0]; // grab offset: the point doesn't jump under the finger
+  if(i>=0&&CRV.tap.i===i&&now-CRV.tap.t<450){CRV.tap={i:-1,t:0};if(pts.length>2){pts.splice(i,1);curvSet(pts,-1);}else{try{toast('A curve needs at least two points.',1800);}catch(_){}}return;}
+  if(i<0){if(pts.length>=8){try{toast('Up to 8 points: drag one, or double-tap a point to delete it.',2200);}catch(_){}return;}
+   const nx=Math.min(255,Math.max(0,Math.round(x))),ny=Math.min(255,Math.max(0,Math.round(y)));i=pts.findIndex(q=>q[0]===nx);
+   if(i<0){i=pts.findIndex(q=>q[0]>nx);if(i<0)i=pts.length;pts.splice(i,0,[nx,ny]);}else pts[i]=[nx,ny];added=true;}
+  try{c.setPointerCapture(e.pointerId);}catch(_){}CRV.tap={i,t:now};CRV.drag={i,pid:e.pointerId,pts,moved:false,added,off};CRV.sel=i;
+  if(added)adjPreview({pts:pts.map(q=>q.slice())});curvDraw();curvRead(pts[i]);});
+ c.addEventListener('pointermove',e=>{const d=CRV.drag;if(!d||e.pointerId!==d.pid){if(!d&&e.pointerType==='mouse'){const p0=curvPts();if(!p0)return;const{x,y,s}=curvAt(e),i=curvHit(p0,x,y,s);
+    if(x>=0&&x<=255){const v=Math.round(Math.min(255,Math.max(0,x)));CRV.hov=i>=0?p0[i]:[v,Math.round(curvLut(p0)[v]*255)];curvRead(CRV.hov,i<0);}else{CRV.hov=null;curvRead(CRV.sel>=0?p0[CRV.sel]:null);}c.style.cursor=i>=0?'grab':'crosshair';}return;}
+  e.preventDefault();const{x,y}=curvAt(e);curvMove(d.pts,d.i,x+d.off[0],y+d.off[1]);d.moved=true;curvRead(d.pts[d.i]);CRV.pend=d.pts.map(q=>q.slice());
+  if(!CRV.raf)CRV.raf=requestAnimationFrame(()=>{CRV.raf=0;const q=CRV.pend;CRV.pend=null;if(q&&CRV.drag)adjPreview({pts:q});});});
+ const up=e=>{const d=CRV.drag;if(!d||e.pointerId!==d.pid)return;CRV.drag=null;if(CRV.raf){cancelAnimationFrame(CRV.raf);CRV.raf=0;}CRV.pend=null;
+  if(d.moved)CRV.tap={i:-1,t:0};if(d.moved||d.added)adjCommit({pts:d.pts});curvDraw();};
+ c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('lostpointercapture',up);c.addEventListener('pointerleave',()=>{if(!CRV.drag&&CRV.hov){CRV.hov=null;curvDraw();}});
+ c.addEventListener('keydown',e=>{const p0=curvPts();if(!p0)return;const k=e.key;let dx=0,dy=0;const st=e.shiftKey?10:1;
+  if(k==='ArrowLeft')dx=-st;else if(k==='ArrowRight')dx=st;else if(k==='ArrowUp')dy=st;else if(k==='ArrowDown')dy=-st;
+  else if(k==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&CRV.sel>=0&&!e.shiftKey&&CRV.sel<p0.length-1){CRV.sel++;}
+  else if(k==='Delete'||k==='Backspace'){e.preventDefault();e.stopPropagation();if(CRV.sel>=0&&p0.length>2){const pts=p0.map(q=>q.slice());pts.splice(CRV.sel,1);curvSet(pts,-1);}return;} // never reaches the global Delete shortcuts
+  else return;
+  e.preventDefault();e.stopPropagation();if(!dx&&!dy){curvDraw();return;}if(CRV.sel<0)CRV.sel=0;const i=Math.min(CRV.sel,p0.length-1),pts=p0.map(q=>q.slice());curvMove(pts,i,pts[i][0]+dx,pts[i][1]+dy);curvSet(pts,i);});
+ const pr=$('lcPre');if(pr)pr.onchange=()=>{const v=CRV_PRE[pr.value];pr.value='';if(v&&curvPts()){curvSet(v[1].map(q=>q.slice()),-1);}};}
+function curvUI(l){const r=$('laReset');if(r){const t=l.adj.t,def=JSON.stringify(l.adj.p)===JSON.stringify(adjNorm(t,ADJ_T[t].d));r.hidden=t==='inv';if(t==='post'||t==='thr'){r.classList.toggle('na',def);r.setAttribute('aria-disabled',def?'true':'false');}}
+ if(l.adj.t!=='curves')return;if(CRV.lid!==l.id){CRV.lid=l.id;CRV.sel=-1;CRV.hist=null;CRV.histMx=0;CRV.drag=null;}if(CRV.sel>=l.adj.p.pts.length)CRV.sel=-1;requestAnimationFrame(curvDraw);}
+addEventListener('resize',()=>{if(curvPts())requestAnimationFrame(curvDraw);});
+Object.assign(window.paintAPI,{curvXY:(x,y)=>{const G=curvGeo();return G?[G.r.left+G.X(x),G.r.top+G.Y(y)]:null;},curvLut:pts=>Array.from(curvLut(curvNorm(pts))),curvNorm:pts=>curvNorm(pts),curvSel:()=>CRV.sel});
 adjUI();
 // ---- v0.31 reference image: a floating window beside the painting (never painted or exported), pick colours from it, kept in this browser (IndexedDB 'refimg') ----
 const RF={src:null,cx:null,w:0,h:0,w0:0,h0:0,s:1,ox:0,oy:0,pick:false,box:null,name:'',blob:null,pts:new Map(),pid:null,pt:null,hex:null,pkGlobal:false,trace:false,trOp:.35,tp:{x:0,y:0,s:1,a:0}};
