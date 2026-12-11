@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Medium — paint v0.57</title>
+<title>Medium — paint v0.58</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-version" content="medium-v0.57">
+<meta name="app-version" content="medium-v0.58">
 <meta name="theme-color" content="#161618">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -443,7 +443,7 @@ body.rp.vexp #c{object-fit:contain}
 </div>
 <div id="viewc" role="toolbar" aria-label="Canvas view"><button id="vFit" data-ic="fit" data-tip="Fit to screen (Ctrl+0)" aria-label="Fit to screen"></button><button id="v100" data-tip="Zoom to 100% (Ctrl+1)" aria-label="Zoom to 100%">1:1</button><button id="vOut" data-ic="minus" data-tip="Zoom out (Ctrl+−)" aria-label="Zoom out"></button><button id="zoomv" data-tip="Zoom: click for 100% (Ctrl+1), again to fit (Ctrl+0)" aria-label="Zoom level">100%</button><button id="vIn" data-ic="plus" data-tip="Zoom in (Ctrl++)" aria-label="Zoom in"></button><span class="vsep"></span><button id="vRL" data-ic="rotl" data-tip="Rotate view left 15° (Shift+R)" aria-label="Rotate view left"></button><button id="vRR" data-ic="rotr" data-tip="Rotate view right 15° (R)" aria-label="Rotate view right"></button><button id="rotv" disabled data-tip="Straighten the view (shows current angle)" aria-label="Reset rotation">0°</button><button id="vFH" data-ic="fliph" data-tip="Mirror view left–right (H)" aria-label="Flip view horizontally" aria-pressed="false"></button><button id="vFV" data-ic="flipv" data-tip="Mirror view upside down (Shift+H)" aria-label="Flip view vertically" aria-pressed="false"></button><button id="vSun" data-ic="sun" data-tip="Light &amp; relief (Shift+L)" aria-label="Light and relief" aria-haspopup="dialog" aria-expanded="false" aria-controls="lp"></button><button id="vGrey" data-ic="grey" data-tip="Value check: greyscale view (Shift+V)" aria-label="Greyscale value check" aria-pressed="false"></button><button id="vFlat" data-ic="flat" data-tip="Flat view: hide lighting to judge colour (Shift+F)" aria-label="Flat view" aria-pressed="false"></button><span class="vsep"></span><button id="vClr" data-ic="trash" data-tip="Clear layer… (Shift+Delete)" aria-label="Clear layer" aria-haspopup="dialog"></button></div>
 <!-- top-left: brand + document actions -->
-<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.57</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
+<div id="barL" class="fl"><div class="brand"><span class="logo"></span>Medium<span class="ver" id="ver">v0.58</span><span id="recDot" class="recDot" role="img" aria-label="Recording strokes for replay" title="Recording strokes for replay (Settings › Replay &amp; recording)" hidden></span></div>
  <span class="sep dk"></span><button class="ib dk" id="tNew" data-tip="New canvas" aria-label="New canvas" data-ic="file"></button><button class="ib dk" id="tExp" data-tip="Export… (Ctrl+Shift+E)" aria-label="Export image" aria-haspopup="dialog" data-ic="download"></button><button class="ib dk" id="tShare" data-tip="Share… (Ctrl+Shift+S)" aria-label="Share painting" aria-haspopup="dialog" data-ic="share"></button><button class="ib dk" id="tRep" data-tip="Replay &amp; time-lapse video (Y)" aria-label="Replay painting" aria-haspopup="dialog" aria-expanded="false" data-ic="replay"></button><span class="sep dk"></span><button class="ib dk" id="bUndo" data-tip="Undo (Ctrl+Z)" aria-label="Undo" data-ic="undo"></button><button class="ib dk" id="bRedo" data-tip="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-ic="redo"></button><span class="sp dk"></span><span id="docT" class="dk"></span><span class="sp dk"></span><button class="ib dk" id="tRef" data-tip="Reference image" aria-label="Reference image" data-ic="image"></button><button class="ib dk" id="tLay" data-tip="Layers (L)" aria-label="Layers" aria-expanded="false" aria-controls="panel" data-ic="layers"></button><button class="ib dk" id="tHelp" data-tip="Help &amp; shortcuts (?)" aria-label="Help and keyboard shortcuts" aria-haspopup="dialog" data-ic="help"></button><button class="ib dk" id="dSet" data-tip="Settings" aria-label="Settings" data-ic="sliders"></button></div>
 <!-- top-right: tools -->
 <div id="barR" class="fl"><button class="ib" id="dBrush" data-tip="Brush (B)" aria-label="Brush" data-ic="brush"></button><button class="ib" id="dPencil" data-tip="Pencil (G)" aria-label="Pencil" data-ic="pencil"></button><button class="ib" id="dKnife" data-tip="Palette knife (K)" aria-label="Palette knife" data-ic="knife"></button><button class="ib" id="dPick" data-tip="Eyedropper (I or Alt+click)" aria-label="Eyedropper" data-ic="pipette"></button><button class="ib" id="dEdit" data-tip="Select: rectangle, ellipse, lasso (M)" aria-label="Select tools" aria-haspopup="true" aria-expanded="false" data-ic="selrect"></button>
@@ -1412,6 +1412,7 @@ const ADJ_T={bc:{n:'Brightness/Contrast',d:{b:0,c:0}},hsl:{n:'Hue/Saturation',d:
  curves:{n:'Curves',d:{pts:[[0,0],[255,255]]}},inv:{n:'Invert',d:{}},post:{n:'Posterise',d:{n:4}},thr:{n:'Threshold',d:{v:128}}}; // v0.57: curves, invert, posterise, threshold
 const ADJ_R={b:[-100,100,1],c:[-100,100,1],h:[-180,180,1],s:[-100,100,1],l:[-100,100,1],col:[0,1,1],ib:[0,253,1],g:[.1,9.99,.01],iw:[2,255,1],ob:[0,255,1],ow:[0,255,1],n:[2,255,1],v:[1,255,1]};
 function isAdj(l){return!!(l&&l.kind==='adj');}
+function lyNote(m){if(SANDBOX)return;try{toast(m,3200);}catch(_){}} // v0.58: short "can't do that" note for layer actions
 function adjNorm(t,p){if(t==='curves')return{pts:curvNorm(p&&p.pts)};const d=ADJ_T[t].d,o={};for(const k in d){const r=ADJ_R[k];let v=p&&p[k]!=null?+p[k]:d[k];if(!isFinite(v))v=d[k];v=Math.min(r[1],Math.max(r[0],Math.round(v/r[2])*r[2]));o[k]=+v.toFixed(2);}
  if(t==='lv'&&o.iw<o.ib+2)o.iw=Math.min(255,o.ib+2);return o;}
 function adjIdent(a){if(a.t==='curves')return curvIdent(a.p.pts);if(a.t==='inv'||a.t==='post'||a.t==='thr')return false;const d=ADJ_T[a.t].d;for(const k in d)if(a.p[k]!==d[k])return false;return true;}
@@ -1514,15 +1515,19 @@ function editCommit(op,args){const f=EDIT_OPS[op];if(!f)return false;if(isAdj(la
 function layerOp(fn,full){pushUndo(full);fn();trimUndo(1);gcTex();belowDirty=true;needRender=true;uiLayers&&uiLayers();}
 const L_={
  add(){layerOp(()=>{bakeActive();layers.splice(ai+1,0,newMeta());ai++;loadActive();},true);},
- del(){if(layers.length<2)return;layerOp(()=>{layers.splice(ai,1);ai=Math.min(ai,layers.length-1);loadActive();},true);},
+ del(){if(layers.length<2)return;if(!isAdj(layers[ai])&&!layers.some((l,j)=>j!==ai&&!isAdj(l))){lyNote('This is the only paint layer, so it can’t be deleted. Add a new layer first, or clear this one.');return;} // v0.58
+  layerOp(()=>{layers.splice(ai,1);ai=Math.min(ai,layers.length-1);loadActive();},true);},
  select(i){if(i===ai||i<0||i>=layers.length)return;layerOp(()=>{bakeActive();ai=i;loadActive();},true);},
  up(){if(ai>=layers.length-1)return;layerOp(()=>{const l=layers.splice(ai,1)[0];layers.splice(ai+1,0,l);ai++;});},
  down(){if(ai<=0)return;layerOp(()=>{const l=layers.splice(ai,1)[0];layers.splice(ai-1,0,l);ai--;});},
- merge(){if(ai<=0)return;if(isAdj(layers[ai-1])){try{adjRefuse('You can’t merge onto an adjustment layer.');}catch(_){}return;}layerOp(()=>{bakeActive();const up=layers[ai],lo=layers[ai-1];const t=target(2);ALLT.add(t);let b=baseOf(lo),tm=null;const u=baseOf(up);
+ merge(){if(ai<=0)return;if(isAdj(layers[ai-1])){try{adjRefuse('You can’t merge onto an adjustment layer.');}catch(_){}return;}
+  if(!layers[ai].vis||!layers[ai-1].vis){lyNote('Show both layers before merging (a hidden layer would be lost).');return;} // v0.58
+  layerOp(()=>{bakeActive();const up=layers[ai],lo=layers[ai-1];const t=target(2);ALLT.add(t);let b=baseOf(lo),tm=null,to=null;const u=baseOf(up);
   if(lo.mask&&lo.maskOn!==false){tm=target(2);run(P.maskMul,tm,{uC:b.t[0],uA:b.t[1],uM:lo.mask.t[0]},{});b=tm;} // v0.55: the lower layer's mask is applied (the upper one is applied by blendU)
+  if(lo.op<1){to=target(2);run(P.blend,to,{uAC:EMPTY.t[0],uAA:EMPTY.t[1],uLC:b.t[0],uLA:b.t[1]},blendU({blend:'normal'},lo.op));b=to;} // v0.58: bake the lower layer's opacity (merged layer = 100%), so merging never changes the picture
   if(isAdj(up)){if(adjDraws(up))run(P.adj,t,{uAC:b.t[0],uAA:b.t[1]},adjU(up));else blitT(b,0,0,t,0,0,W,H,2);} // v0.56: merging an adjustment = apply it to the paint layer below
-  else run(P.blend,t,{uAC:b.t[0],uAA:b.t[1],uLC:u.t[0],uLA:u.t[1]},blendU(up,up.vis?up.op:0));if(tm)delTarget(tm);
-  layers[ai-1]=Object.assign({},lo,{tex:t,mask:null,maskOn:true});layers.splice(ai,1);ai--;loadActive();},true);},
+  else run(P.blend,t,{uAC:b.t[0],uAA:b.t[1],uLC:u.t[0],uLA:u.t[1]},blendU(up,up.vis?up.op:0));if(tm)delTarget(tm);if(to)delTarget(to);
+  layers[ai-1]=Object.assign({},lo,{tex:t,mask:null,maskOn:true,op:1});layers.splice(ai,1);ai--;loadActive();},true);},
  vis(i,v){layerOp(()=>{layers[i]=Object.assign({},layers[i],{vis:v});});},
  rename(i,n){layerOp(()=>{layers[i]=Object.assign({},layers[i],{name:n});});},
  opacity(v,push){if(push)pushUndo();layers[ai]=Object.assign({},layers[ai],{op:+v});belowDirty=true;needRender=true;uiLayers&&uiLayers();},
@@ -1967,7 +1972,8 @@ $('medium').oninput=e=>setMedium(e.target.value);setMedium(0);
 const setSize=v=>{st.size=+v;$('sv').textContent=v+' px';};$('size').oninput=e=>setSize(e.target.value);setSize(34);
 const setLight=v=>{v=((Math.round(+v)%360)+360)%360;st.light=v;$('lv').textContent=v+'°';$('light').value=v;needRender=true;if(window.lpSync)lpSync();};$('light').oninput=e=>setLight(e.target.value);setLight(135);
 const setRelief=v=>{st.relief=+v;$('rv').textContent=(+v).toFixed(2);$('relief').value=v;needRender=true;if(window.lpSync)lpSync();};$('relief').oninput=e=>setRelief(e.target.value);setRelief(1.5);
-function clearLayer(){recEv('C','l');pushUndo(true);clearAll();belowDirty=true;compFull=true;layers[ai]=Object.assign({},layers[ai],{tex:null});gcTex();needRender=true;}
+function clearLayer(){if(isAdj(layers[ai])){lyNote('An adjustment layer has no paint to clear. Use Reset to undo its changes, or delete the layer.');return;} // v0.58
+ recEv('C','l');pushUndo(true);clearAll();belowDirty=true;compFull=true;layers[ai]=Object.assign({},layers[ai],{tex:null});gcTex();needRender=true;}
 function clearAllLayers(){recEv('C','a');pushUndo(true);clearAll();belowDirty=true;compFull=true;layers=layers.map(l=>Object.assign({},l,{tex:null}));gcTex();needRender=true;uiLayers&&uiLayers();}
 // v0.29: Clear asks first (Clear this layer / Clear all layers / Cancel); both are one undo step
 function openClear(){const d=$('dlgClear'),n=layers.length;$('clAll').hidden=n<2;$('clSub').textContent=(n>1?'Layer: '+(layers[ai].name||('Layer '+(ai+1)))+'. ':'')+'You can undo this.';if(!d.open)d.showModal();$('clCancel').focus();}
@@ -3280,6 +3286,7 @@ function xfBox(src){const B=4,bw=Math.ceil(W/B),bh=Math.ceil(H/B),t=target(1,bw,
  let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let j=0;j<bh;j++)for(let i=0;i<bw;i++)if(px[(j*bw+i)*4]>127){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
  return x1<0?null:[x0*B,y0*B,Math.min(W,(x1+1)*B),Math.min(H,(y1+1)*B)];}
 function xfStart(){if(XF)return true;if(drawing!=null||REPLAY)return false;
+ if(isAdj(layers[ai])){try{adjRefuse('You can’t move or transform an adjustment layer.');}catch(_){}return false;} // v0.58
  try{if(ESEL.tool){ESEL.tool=null;if(SD)selCancel();}PK.on&&cancelPick();}catch(_){}try{closeEF();}catch(_){}
  let bb=null;if(SEL){const i=selInfo(SEL);if(!i.area)return false;bb=i.bbox.slice();}
  const empty=()=>{try{toast(SEL?'Nothing to move: the selection is empty.':'This layer is empty: nothing to move.',2600);}catch(_){}return false;};
